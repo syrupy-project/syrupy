@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796308293134,
+  "lastUpdate": 1796309183916,
   "repoUrl": "https://github.com/syrupy-project/syrupy",
   "entries": {
     "Benchmark": [
@@ -22611,6 +22611,58 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.4026431916636784",
             "extra": "mean: 1.1550735356000004 sec\nrounds: 5"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8fe0e7a5c1a6411378f8179f03189d3cf8ae8051",
+          "message": "chore(deps): update dependency coverage to v7.18.0 (#1327)\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-03T09:45:37-05:00",
+          "tree_id": "a89b96e6933fa4f9d411eb83600fd5294a8d7a9b",
+          "url": "https://github.com/syrupy-project/syrupy/commit/8fe0e7a5c1a6411378f8179f03189d3cf8ae8051"
+        },
+        "date": 1796309183050,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_reads",
+            "value": 1.4424800187379496,
+            "unit": "iter/sec",
+            "range": "stddev: 0.07468121697289312",
+            "extra": "mean: 693.250503999991 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_writes",
+            "value": 1.2747117022337962,
+            "unit": "iter/sec",
+            "range": "stddev: 0.16161183118395037",
+            "extra": "mean: 784.4911114000183 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_partial_selection.py::test_partial_selection_teardown",
+            "value": 2.3689774436409574,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0039108602320040336",
+            "extra": "mean: 422.12305680001236 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_standard.py::test_standard",
+            "value": 1.2602550685281328,
+            "unit": "iter/sec",
+            "range": "stddev: 0.2836980055310362",
+            "extra": "mean: 793.4901631999878 msec\nrounds: 5"
           }
         ]
       }
