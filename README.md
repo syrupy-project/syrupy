@@ -146,8 +146,8 @@ If you want to limit what properties are serialized at a class type level you co
 
 ```py
 def limit_foo_attrs(prop, path):
-    allowed_foo_attrs = {"do", "not", "serialize", "these", "attrs"}
-    return isinstance(path[-1][1], Foo) and prop in allowed_foo_attrs
+    excluded_foo_attrs = {"do", "not", "serialize", "these", "attrs"}
+    return isinstance(path[-1][1], Foo) and prop in excluded_foo_attrs
 
 
 def test_bar(snapshot):
