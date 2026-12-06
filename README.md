@@ -710,6 +710,7 @@ See the [contributing guide](CONTRIBUTING.md), the [code of conduct](CODE_OF_CON
     <tr>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/agustin18"><img src="https://avatars.githubusercontent.com/u/23065192?v=4&size=100" width="100px" height="100px" alt="agustin18"/><br /><sub><b>agustin18</b></sub></a><br /><a href="https://github.com/syrupy-project/syrupy/issues?q=author%3Aagustin18" title="Bug reports">🐛</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/mk78"><img src="https://avatars.githubusercontent.com/u/9075629?v=4&size=100" width="100px" height="100px" alt="mk78"/><br /><sub><b>mk78</b></sub></a><br /><a href="https://github.com/syrupy-project/syrupy/issues?q=author%3Amk78" title="Bug reports">🐛</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/EnesSoydan"><img src="https://avatars.githubusercontent.com/u/191651630?v=4&size=100" width="100px" height="100px" alt="Burak Enes Soydan"/><br /><sub><b>Burak Enes Soydan</b></sub></a><br /><a href="https://github.com/syrupy-project/syrupy/issues?q=author%3AEnesSoydan" title="Bug reports">🐛</a></td>
     </tr>
   </tbody>
 </table>
