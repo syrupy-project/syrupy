@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796571260234,
+  "lastUpdate": 1796571680568,
   "repoUrl": "https://github.com/syrupy-project/syrupy",
   "entries": {
     "Benchmark": [
@@ -22975,6 +22975,58 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.36108103584329543",
             "extra": "mean: 1.0569678125999986 sec\nrounds: 5"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "191651630+EnesSoydan@users.noreply.github.com",
+            "name": "Burak Enes Soydan",
+            "username": "EnesSoydan"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8804c53c5fc7b592432adb6828bb0d43cca21f9f",
+          "message": "fix: apply JSON exclude/include filters to namedtuple fields and list items (#1315)\n\nBREAKING CHANGE: JSONSnapshotExtension now applies exclude/include to namedtuple\nfields and list/tuple/set items, matching amber. Existing JSON snapshots that\ndepended on those paths being ignored may need --snapshot-update.",
+          "timestamp": "2026-12-06T10:40:34-05:00",
+          "tree_id": "76a3eb2241e9ea7b789ac0218ee3acda512dbe06",
+          "url": "https://github.com/syrupy-project/syrupy/commit/8804c53c5fc7b592432adb6828bb0d43cca21f9f"
+        },
+        "date": 1796571679641,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_reads",
+            "value": 1.4478803971239655,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0707789680215342",
+            "extra": "mean: 690.664782799999 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_writes",
+            "value": 1.2763421336522716,
+            "unit": "iter/sec",
+            "range": "stddev: 0.15810171894001532",
+            "extra": "mean: 783.4889828000001 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_partial_selection.py::test_partial_selection_teardown",
+            "value": 2.3652969210278503,
+            "unit": "iter/sec",
+            "range": "stddev: 0.002699838926370095",
+            "extra": "mean: 422.7799018000013 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_standard.py::test_standard",
+            "value": 1.266775521548638,
+            "unit": "iter/sec",
+            "range": "stddev: 0.279467567024093",
+            "extra": "mean: 789.4058442000016 msec\nrounds: 5"
           }
         ]
       }
