@@ -5,6 +5,7 @@ import pytest
 
 from syrupy.exceptions import FailedToLoadModuleMember
 from syrupy.utils import (
+    cleanup_snapshot_write_sidecars,
     compress_json,
     decompress_json,
     exclusive_file_lock,
@@ -111,6 +112,59 @@ def test_walk_dir_skips_write_sidecars(testdir):
         str(Path("__snapshots__").joinpath("photo.tmp")),
         str(Path("__snapshots__").joinpath("data.lock")),
     }
+
+
+def test_walk_dir_skips_single_file_write_temps(testdir):
+    """Leading-dot ``.syrupy-*.tmp`` temps must not be treated as snapshots."""
+    snap_dir = Path(testdir.tmpdir).joinpath("__snapshots__")
+    snap_dir.mkdir()
+    (snap_dir / "snap.raw").write_bytes(b"ok")
+    (snap_dir / ".syrupy-abc123.tmp").write_bytes(b"orphan")
+
+    discovered_files = {Path(p).name for p in walk_snapshot_dir(snap_dir)}
+
+    assert discovered_files == {"snap.raw"}
+
+
+def test_cleanup_removes_amber_and_single_file_write_temps(tmp_path: Path) -> None:
+    snap = tmp_path / "snap.raw"
+    snap.write_bytes(b"ok")
+    lock_path, amber_tmp = snapshot_write_sidecar_paths(snap)
+    lock_path.write_text("", encoding="utf-8")
+    amber_tmp.write_bytes(b"amber-orphan")
+    single_file_tmp = tmp_path / ".syrupy-orphan.tmp"
+    single_file_tmp.write_bytes(b"single-file-orphan")
+    unrelated = tmp_path / "keep.raw"
+    unrelated.write_bytes(b"keep")
+
+    cleanup_snapshot_write_sidecars(snap)
+
+    assert snap.read_bytes() == b"ok"
+    assert unrelated.read_bytes() == b"keep"
+    assert not lock_path.exists()
+    assert not amber_tmp.exists()
+    assert not single_file_tmp.exists()
+
+
+def test_cleanup_skips_impossible_amber_sidecars_for_max_length_names(
+    tmp_path: Path,
+) -> None:
+    """
+    Max-length single-file names never use ``{name}.lock`` / ``{name}.tmp``.
+
+    Cleanup must still remove short ``.syrupy-*.tmp`` orphans without attempting
+    an ``ENAMETOOLONG`` unlink on the amber-style sidecar spellings.
+    """
+    long_name = "a" * 255
+    snap = tmp_path / long_name
+    snap.write_bytes(b"ok")
+    single_file_tmp = tmp_path / ".syrupy-orphan.tmp"
+    single_file_tmp.write_bytes(b"leftover")
+
+    cleanup_snapshot_write_sidecars(snap)
+
+    assert snap.read_bytes() == b"ok"
+    assert not single_file_tmp.exists()
 
 
 @pytest.mark.parametrize(

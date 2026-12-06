@@ -158,10 +158,10 @@ class SnapshotSession:
         name_order = (
             self.snapshot_name_order() if self.snapshot_declaration_order else None
         )
-        # Track before write so lock/tmp sidecars are cleaned even if acquire
-        # times out after creating the lock file.
-        if self.snapshot_file_lock:
-            self._written_snapshot_locations.add(snapshot_location)
+        # Track before write so amber lock/tmp sidecars and single-file
+        # ``.syrupy-*.tmp`` orphans are cleaned even if acquire times out or
+        # the process is interrupted between write and replace.
+        self._written_snapshot_locations.add(snapshot_location)
         extension_class.write_snapshot(
             snapshot_location=snapshot_location,
             snapshots=[
@@ -398,10 +398,10 @@ class SnapshotSession:
             )
 
             if is_xdist_worker():
-                # Publish write paths when file locking is on so the controller
-                # can remove lock/tmp sidecars after all workers finish.
-                if self.snapshot_file_lock:
-                    self._publish_write_sidecars()
+                # Publish write paths so the controller can remove amber
+                # lock/tmp sidecars and orphaned single-file temps after all
+                # workers finish.
+                self._publish_write_sidecars()
                 # When unused detection is disabled there is nothing for the
                 # controller to merge; skip the worker report (5.4-like xdist cost).
                 if not self.disable_unused_snapshots:
@@ -444,9 +444,10 @@ class SnapshotSession:
             return exitstatus
         finally:
             # Workers must leave lockfiles for siblings still flushing. The
-            # controller and single-process runs clean up once writing is done.
-            # Also runs on KeyboardInterrupt during finish.
-            if self.snapshot_file_lock and not is_xdist_worker():
+            # controller and single-process runs clean up amber sidecars and
+            # orphaned single-file temps once writing is done. Also runs on
+            # KeyboardInterrupt during finish.
+            if not is_xdist_worker():
                 self._cleanup_write_sidecars()
 
     def register_request(self, assertion: "SnapshotAssertion") -> None:
@@ -482,9 +483,8 @@ class SnapshotSession:
         """
         for unused_snapshot_collection in unused_snapshot_collections:
             snapshot_location = unused_snapshot_collection.location
-            if self.snapshot_file_lock:
-                # delete_snapshots may create lock sidecars; track for cleanup.
-                self._written_snapshot_locations.add(snapshot_location)
+            # delete_snapshots may create lock sidecars; track for cleanup.
+            self._written_snapshot_locations.add(snapshot_location)
 
             extension = self._extensions.get(snapshot_location)
             if extension:
@@ -499,8 +499,7 @@ class SnapshotSession:
 
             # The owner can be unknown or use another layout with the same suffix.
             # Prune empty per-test-file directories after either deletion path.
-            if self.snapshot_file_lock:
-                cleanup_snapshot_write_sidecars(snapshot_location)
+            cleanup_snapshot_write_sidecars(snapshot_location)
             filepath = Path(snapshot_location)
             collection_dirname = Path(
                 str(

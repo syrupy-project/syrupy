@@ -201,6 +201,84 @@ def test_write_file_without_file_lock_creates_no_sidecars(tmp_path: Path) -> Non
     assert not tmp_sidecar.exists()
 
 
+def test_write_file_max_length_basename_avoids_enametooolong(
+    tmp_path: Path,
+) -> None:
+    """Max-length single-file amber names must not use ``{name}.tmp``."""
+    name = ("a" * (255 - len(".ambr"))) + ".ambr"
+    assert len(name) == 255
+    path = tmp_path / name
+    collection = SnapshotCollection(location=str(path))
+    collection.add(Snapshot(name="snap[0]", data="'long-name'"))
+
+    AmberDataSerializer.write_file(collection, merge=False, file_lock=False)
+
+    result = AmberDataSerializer.read_file(str(path))
+    assert result.get("snap[0]") is not None
+    assert result.get("snap[0]").data == "'long-name'"
+    assert not list(tmp_path.glob(".syrupy-*.tmp"))
+
+
+def test_write_file_max_length_basename_with_file_lock_flag(
+    tmp_path: Path,
+) -> None:
+    """Locking is skipped when ``{name}.lock`` cannot exist on the filesystem."""
+    name = ("a" * (255 - len(".ambr"))) + ".ambr"
+    path = tmp_path / name
+    collection = SnapshotCollection(location=str(path))
+    collection.add(Snapshot(name="snap[0]", data="'long-name'"))
+
+    AmberDataSerializer.write_file(collection, merge=False, file_lock=True)
+
+    result = AmberDataSerializer.read_file(str(path))
+    assert result.get("snap[0]").data == "'long-name'"
+    assert not list(tmp_path.glob(".syrupy-*.tmp"))
+
+
+def test_interrupted_replace_without_file_lock_preserves_existing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "one.ambr"
+    _seed_file(path, 1)
+    existing = path.read_text(encoding=TEXT_ENCODING)
+    collection = SnapshotCollection(location=str(path))
+    collection.add(Snapshot(name="snap[0]", data="'v2-0'"))
+    monkeypatch.setattr(
+        "syrupy.extensions.amber.serializer.replace_atomic",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(OSError("replace failed")),
+    )
+
+    with pytest.raises(OSError, match="replace failed"):
+        AmberDataSerializer.write_file(collection, merge=False, file_lock=False)
+
+    assert path.read_text(encoding=TEXT_ENCODING) == existing
+    _, tmp_sidecar = snapshot_write_sidecar_paths(path)
+    assert not tmp_sidecar.exists()
+
+
+def test_interrupted_replace_with_file_lock_preserves_existing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "one.ambr"
+    _seed_file(path, 1)
+    existing = path.read_text(encoding=TEXT_ENCODING)
+    collection = SnapshotCollection(location=str(path))
+    collection.add(Snapshot(name="snap[0]", data="'v2-0'"))
+    monkeypatch.setattr(
+        "syrupy.extensions.amber.serializer.replace_atomic",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(OSError("replace failed")),
+    )
+
+    with pytest.raises(OSError, match="replace failed"):
+        AmberDataSerializer.write_file(collection, merge=False, file_lock=True)
+
+    assert path.read_text(encoding=TEXT_ENCODING) == existing
+    lock_path, tmp_sidecar = snapshot_write_sidecar_paths(path)
+    assert not tmp_sidecar.exists()
+    cleanup_snapshot_write_sidecars(path)
+    assert not lock_path.exists()
+
+
 def test_delete_snapshots_under_lock_preserves_remaining(tmp_path: Path) -> None:
     path = tmp_path / "shared.ambr"
     _seed_file(path, 3)

@@ -150,12 +150,44 @@ def is_snapshot_write_sidecar(filepath: str | Path) -> bool:
     return False
 
 
+# Single-file atomic writes use uniquely named temps (``NamedTemporaryFile``).
+_SINGLE_FILE_WRITE_TMP_GLOB = ".syrupy-*.tmp"
+# Typical filesystem limit for one path component (``NAME_MAX``).
+MAX_PATH_COMPONENT = 255
+
+
 def cleanup_snapshot_write_sidecars(*filepaths: str | Path) -> None:
-    """Remove lock/tmp sidecars for the given snapshot file paths."""
+    """
+    Remove lock/tmp sidecars for the given snapshot file paths.
+
+    Cleans amber ``{filepath}.lock`` / ``{filepath}.tmp`` sidecars when those
+    names fit on the filesystem, and any orphaned single-file ``.syrupy-*.tmp``
+    temps in the same directories (e.g. left behind after a hard kill between
+    write and replace).
+
+    Max-length single-file snapshot basenames never get amber sidecars — those
+    writes use short ``.syrupy-*.tmp`` names instead — so skip
+    ``{name}.lock`` / ``{name}.tmp`` when the constructed name would exceed
+    ``NAME_MAX`` rather than attempting an impossible unlink.
+    """
+    parents_cleaned: set[Path] = set()
     for filepath in filepaths:
         lock_path, tmp_path = snapshot_write_sidecar_paths(filepath)
-        lock_path.unlink(missing_ok=True)
-        tmp_path.unlink(missing_ok=True)
+        # Single-file snapshots can already be 255 chars; appending ``.lock`` /
+        # ``.tmp`` cannot name a real sidecar, and ``unlink`` would raise
+        # ``ENAMETOOLONG``. Those writes never create amber-style sidecars.
+        if len(lock_path.name) <= MAX_PATH_COMPONENT:
+            lock_path.unlink(missing_ok=True)
+        if len(tmp_path.name) <= MAX_PATH_COMPONENT:
+            tmp_path.unlink(missing_ok=True)
+        parent = Path(filepath).parent
+        if parent in parents_cleaned:
+            continue
+        parents_cleaned.add(parent)
+        if not parent.is_dir():
+            continue
+        for orphan in parent.glob(_SINGLE_FILE_WRITE_TMP_GLOB):
+            orphan.unlink(missing_ok=True)
 
 
 def replace_atomic(src: str | Path, dst: str | Path) -> None:
