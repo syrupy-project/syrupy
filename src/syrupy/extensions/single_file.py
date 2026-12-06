@@ -1,6 +1,8 @@
+from contextlib import suppress
 from enum import StrEnum
 from gettext import gettext
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import (
     TYPE_CHECKING,
 )
@@ -15,6 +17,7 @@ from syrupy.exceptions import TaintedSnapshotError
 from syrupy.extensions.amber.serializer import AmberDataSerializer
 from syrupy.location import PyTestLocation
 from syrupy.types import PropertyFilter, PropertyMatcher, SerializableData
+from syrupy.utils import replace_atomic
 
 from .base import AbstractSyrupyExtension
 
@@ -204,10 +207,24 @@ class SingleFileSnapshotExtension(AbstractSyrupyExtension):
                     cls.get_supported_dataclass().__name__, type(data).__name__
                 )
             )
-        with open(
-            filepath, f"w{cls._write_mode}", encoding=cls.get_write_encoding()
-        ) as f:
-            f.write(data)
+        tmp_path: Path | None = None
+        try:
+            with NamedTemporaryFile(
+                mode=f"w{cls._write_mode}",
+                encoding=cls.get_write_encoding(),
+                dir=Path(filepath).parent,
+                prefix=".syrupy-",
+                suffix=".tmp",
+                delete=False,
+            ) as f:
+                tmp_path = Path(f.name)
+                f.write(data)
+            replace_atomic(tmp_path, filepath)
+        except BaseException:
+            if tmp_path is not None:
+                with suppress(OSError):
+                    tmp_path.unlink(missing_ok=True)
+            raise
 
     @classmethod
     def matches_test_location(
