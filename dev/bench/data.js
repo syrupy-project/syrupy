@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796570135162,
+  "lastUpdate": 1796571260234,
   "repoUrl": "https://github.com/syrupy-project/syrupy",
   "entries": {
     "Benchmark": [
@@ -22923,6 +22923,58 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.36236090728805825",
             "extra": "mean: 1.1326265567999982 sec\nrounds: 5"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noahnu@gmail.com",
+            "name": "Noah",
+            "username": "noahnu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "808972c509dc64898203c44c50461b608dfa0dba",
+          "message": "fix: always atomic amber writes and clean single-file temps (#1334)\n\nUse short .syrupy-*.tmp names when {filepath}.tmp would exceed NAME_MAX\nso max-length single-file amber snapshots can still update atomically.",
+          "timestamp": "2026-12-06T10:33:30-05:00",
+          "tree_id": "1cb3a39cb826644ad1108c5a378d4c03461cfd46",
+          "url": "https://github.com/syrupy-project/syrupy/commit/808972c509dc64898203c44c50461b608dfa0dba"
+        },
+        "date": 1796571259535,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_reads",
+            "value": 1.0723392263335885,
+            "unit": "iter/sec",
+            "range": "stddev: 0.1035208940798275",
+            "extra": "mean: 932.5407254000005 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_writes",
+            "value": 0.9444757072619834,
+            "unit": "iter/sec",
+            "range": "stddev: 0.21208471048191593",
+            "extra": "mean: 1.0587884815999984 sec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_partial_selection.py::test_partial_selection_teardown",
+            "value": 1.834586318118435,
+            "unit": "iter/sec",
+            "range": "stddev: 0.002642869221488057",
+            "extra": "mean: 545.0820112000002 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_standard.py::test_standard",
+            "value": 0.9461026041466056,
+            "unit": "iter/sec",
+            "range": "stddev: 0.36108103584329543",
+            "extra": "mean: 1.0569678125999986 sec\nrounds: 5"
           }
         ]
       }
