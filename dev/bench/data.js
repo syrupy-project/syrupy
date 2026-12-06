@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796568947195,
+  "lastUpdate": 1796570135162,
   "repoUrl": "https://github.com/syrupy-project/syrupy",
   "entries": {
     "Benchmark": [
@@ -22871,6 +22871,58 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.43448142178458116",
             "extra": "mean: 863.3034186000032 msec\nrounds: 5"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "m.kharati@yahoo.com",
+            "name": "mk78",
+            "username": "mk78"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "18e00d8018edbc95da9b83e97c330813135b790c",
+          "message": "fix: interrupted single-file snapshot writes (#1330)",
+          "timestamp": "2026-12-06T10:14:43-05:00",
+          "tree_id": "28888ff1695c34e7ebc5d839903e18c30ad4cd27",
+          "url": "https://github.com/syrupy-project/syrupy/commit/18e00d8018edbc95da9b83e97c330813135b790c"
+        },
+        "date": 1796570134549,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_reads",
+            "value": 0.9846876596473485,
+            "unit": "iter/sec",
+            "range": "stddev: 0.09790894779193146",
+            "extra": "mean: 1.0155504542000002 sec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_writes",
+            "value": 0.8739257666678831,
+            "unit": "iter/sec",
+            "range": "stddev: 0.22521752074680385",
+            "extra": "mean: 1.1442619477999998 sec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_partial_selection.py::test_partial_selection_teardown",
+            "value": 1.4496161960788636,
+            "unit": "iter/sec",
+            "range": "stddev: 0.011818481760723695",
+            "extra": "mean: 689.8377671999996 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_standard.py::test_standard",
+            "value": 0.88290354309305,
+            "unit": "iter/sec",
+            "range": "stddev: 0.36236090728805825",
+            "extra": "mean: 1.1326265567999982 sec\nrounds: 5"
           }
         ]
       }
