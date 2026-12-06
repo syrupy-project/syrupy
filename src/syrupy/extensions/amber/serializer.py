@@ -5,6 +5,7 @@ from abc import ABC, abstractmethod
 from collections import OrderedDict
 from collections.abc import Callable, Generator, Iterable
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from types import (
     FunctionType,
     GeneratorType,
@@ -25,9 +26,11 @@ from syrupy.data import (
     SnapshotCollection,
 )
 from syrupy.utils import (
+    MAX_PATH_COMPONENT,
     exclusive_file_lock,
     replace_atomic,
     snapshot_file_lock_enabled,
+    snapshot_write_sidecar_paths,
 )
 
 if TYPE_CHECKING:
@@ -162,10 +165,12 @@ class AmberDataSerializer:
         """
         Writes the snapshot data into the snapshot file that can be read later.
 
-        With ``merge=True`` (the amber multi-entry path), this is a
-        read-modify-write. Under pytest-xdist, locking is enabled automatically
-        so concurrent workers guard the RMW with an exclusive lock and replace
-        the file atomically (#1237). Lock wait time defaults to 60s
+        Always writes via a same-directory temp file and
+        :func:`~syrupy.utils.replace_atomic`, so an interrupted write cannot
+        truncate an existing valid snapshot. With ``merge=True`` (the amber
+        multi-entry path), this is a read-modify-write. Under pytest-xdist,
+        locking is enabled automatically so concurrent workers guard the RMW
+        with an exclusive lock (#1237). Lock wait time defaults to 60s
         (``--snapshot-file-lock-timeout``).
 
         ``file_lock`` overrides the session/context setting when not ``None``.
@@ -210,24 +215,40 @@ class AmberDataSerializer:
                             f.write(cls.with_indent("", 1))
                         f.write(f"\n{cls._marker_prefix}{cls.Marker.Divider}\n")
 
-        if not use_file_lock:
-            _write_to(filepath, _with_merged_collection())
-            return
-
         def _atomic_write() -> None:
-            tmp_filepath = f"{filepath}.tmp"
+            # Prefer deterministic ``{filepath}.tmp``; fall back to a short
+            # ``.syrupy-*.tmp`` when that sidecar would exceed ``NAME_MAX``
+            # (max-length single-file amber basenames).
+            preferred_tmp = Path(f"{filepath}.tmp")
+            tmp_path: Path | None = None
             try:
-                _write_to(tmp_filepath, _with_merged_collection())
-                replace_atomic(tmp_filepath, filepath)
+                if len(preferred_tmp.name) <= MAX_PATH_COMPONENT:
+                    tmp_path = preferred_tmp
+                else:
+                    with NamedTemporaryFile(
+                        mode="w",
+                        encoding=TEXT_ENCODING,
+                        dir=Path(filepath).parent,
+                        prefix=".syrupy-",
+                        suffix=".tmp",
+                        delete=False,
+                    ) as f:
+                        tmp_path = Path(f.name)
+                _write_to(str(tmp_path), _with_merged_collection())
+                replace_atomic(tmp_path, filepath)
             finally:
                 # Always drop the temp file, including on KeyboardInterrupt.
-                Path(tmp_filepath).unlink(missing_ok=True)
+                if tmp_path is not None:
+                    tmp_path.unlink(missing_ok=True)
 
-        if _already_locked:
-            _atomic_write()
-        else:
+        lock_path, _ = snapshot_write_sidecar_paths(filepath)
+        # Max-length single-file names cannot create ``{name}.lock`` either.
+        can_lock = len(lock_path.name) <= MAX_PATH_COMPONENT
+        if use_file_lock and not _already_locked and can_lock:
             with exclusive_file_lock(filepath):
                 _atomic_write()
+        else:
+            _atomic_write()
 
     @classmethod
     def __read_file_with_markers(

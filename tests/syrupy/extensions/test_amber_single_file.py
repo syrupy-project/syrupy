@@ -1,6 +1,13 @@
+from pathlib import Path
+from unittest.mock import Mock
+
 import pytest
 
+from syrupy.constants import TEXT_ENCODING
+from syrupy.data import Snapshot, SnapshotCollection
+from syrupy.extensions.amber.serializer import AmberDataSerializer
 from syrupy.extensions.single_file import SingleFileAmberSnapshotExtension
+from syrupy.utils import snapshot_write_sidecar_paths
 
 
 @pytest.fixture
@@ -42,3 +49,29 @@ def test_read_snapshot_data_from_empty_file_returns_none(tmp_path):
         session_id="test_id",
     )
     assert snapshot_data is None
+
+
+def test_interrupted_single_file_amber_write_preserves_existing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    location = tmp_path / "snapshot.ambr"
+    seed = SnapshotCollection(location=str(location))
+    seed.add(Snapshot(name="snapshot", data="'existing'"))
+    AmberDataSerializer.write_file(seed, merge=False, file_lock=False)
+    existing = location.read_text(encoding=TEXT_ENCODING)
+
+    replacement = SnapshotCollection(location=str(location))
+    replacement.add(Snapshot(name="snapshot", data="'replacement'"))
+    monkeypatch.setattr(
+        "syrupy.extensions.amber.serializer.replace_atomic",
+        Mock(side_effect=OSError("replace failed")),
+    )
+
+    with pytest.raises(OSError, match="replace failed"):
+        SingleFileAmberSnapshotExtension.write_snapshot_collection(
+            snapshot_collection=replacement
+        )
+
+    assert location.read_text(encoding=TEXT_ENCODING) == existing
+    _, tmp_sidecar = snapshot_write_sidecar_paths(location)
+    assert not tmp_sidecar.exists()

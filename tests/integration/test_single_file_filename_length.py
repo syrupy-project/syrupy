@@ -3,21 +3,49 @@ from pathlib import Path
 import pytest
 
 
-@pytest.mark.parametrize("file_extension", ["raw", "custom.raw"])
-def test_long_single_file_snapshot_name(pytester, file_extension):
+@pytest.mark.parametrize(
+    ("extension_import", "extension_name", "file_extension", "expected"),
+    [
+        (
+            "from syrupy.extensions.single_file import SingleFileSnapshotExtension",
+            "SingleFileSnapshotExtension",
+            "raw",
+            b"expected_data",
+        ),
+        (
+            "from syrupy.extensions.single_file import SingleFileSnapshotExtension",
+            "SingleFileSnapshotExtension",
+            "custom.raw",
+            b"expected_data",
+        ),
+        (
+            "from syrupy.extensions.single_file import SingleFileAmberSnapshotExtension",
+            "SingleFileAmberSnapshotExtension",
+            "ambr",
+            None,  # amber text; assert via round-trip instead of raw bytes
+        ),
+    ],
+)
+def test_long_single_file_snapshot_name(
+    pytester, extension_import, extension_name, file_extension, expected
+):
     test_file = pytester.makepyfile(
         test_file=f"""
         import pytest
-        from syrupy.extensions.single_file import SingleFileSnapshotExtension
+        {extension_import}
 
-        class CustomExtension(SingleFileSnapshotExtension):
+        class CustomExtension({extension_name}):
             file_extension = {file_extension!r}
 
         @pytest.fixture
         def snapshot(snapshot):
             return snapshot.use_extension(CustomExtension)
 
-        @pytest.mark.parametrize("value", [b"expected_data"], ids=["a" * 300])
+        @pytest.mark.parametrize(
+            "value",
+            [{"b'expected_data'" if expected is not None else "'expected_data'"}],
+            ids=["a" * 300],
+        )
         def test_long_name(value, snapshot):
             assert value == snapshot
         """
@@ -29,13 +57,15 @@ def test_long_single_file_snapshot_name(pytester, file_extension):
     output = result.stdout.str() + result.stderr.str()
     assert "Can not relate snapshot" not in output
     assert "unused" not in output
+    assert "File name too long" not in output
 
     snapshot_dir = Path(test_file).parent / "__snapshots__" / "test_file"
     snapshots = list(snapshot_dir.iterdir())
     assert len(snapshots) == 1
     assert len(snapshots[0].name) == 255
     assert snapshots[0].name.endswith(f".{file_extension}")
-    assert snapshots[0].read_bytes() == b"expected_data"
+    if expected is not None:
+        assert snapshots[0].read_bytes() == expected
 
     result = pytester.runpytest("-q")
     result.assert_outcomes(passed=1)
