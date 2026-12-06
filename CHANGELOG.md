@@ -4,6 +4,33 @@ All notable changes to this project will be documented in this file.
 
 <!-- MARKER -->
 
+## [v7.0.4](https://github.com/syrupy-project/syrupy/releases/tag/v7.0.4) (2026-12-06)
+
+## What's Changed
+* docs: refresh contributor docs and adopt Contributor Covenant 3.0 by @noahnu in https://github.com/syrupy-project/syrupy/pull/1319
+* chore(deps): update dependency pydantic to v2.14.4 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1320
+* chore(deps): update dependency ruff to v0.17.6 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1321
+* chore(deps): update astral-sh/setup-uv action to v10.4.0 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1323
+* chore(deps): update dependency coverage to v7.17.5 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1324
+* chore(deps): update dependency hypothesis to v6.170.17 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1322
+* chore(deps): update dependency hypothesis to v6.170.23 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1325
+* chore(deps): update dependency hypothesis to v6.170.24 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1326
+* chore(deps): update dependency hypothesis to v6.170.26 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1328
+* chore(deps): update dependency coverage to v7.18.0 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1327
+* chore(deps): update dependency hypothesis to v6.170.27 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1329
+* README typo by @nmay231 in https://github.com/syrupy-project/syrupy/pull/1331
+* chore(deps): update astral-sh/setup-uv action to v10.4.1 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1332
+* chore(deps): update astral-sh/setup-uv action to v10.4.2 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1333
+* Preserve snapshots when single-file writes fail by @mk78 in https://github.com/syrupy-project/syrupy/pull/1330
+* fix: atomic amber writes and single-file temp cleanup by @noahnu in https://github.com/syrupy-project/syrupy/pull/1334
+* docs: add mk78 as a contributor for bug by @allcontributors[bot] in https://github.com/syrupy-project/syrupy/pull/1335
+
+## New Contributors
+* @nmay231 made their first contribution in https://github.com/syrupy-project/syrupy/pull/1331
+* @mk78 made their first contribution in https://github.com/syrupy-project/syrupy/pull/1330
+
+**Full Changelog**: https://github.com/syrupy-project/syrupy/compare/v7.0.3...v7.0.4
+
 ## [v7.0.3](https://github.com/syrupy-project/syrupy/releases/tag/v7.0.3) (2026-11-21)
 
 ## What's Changed
