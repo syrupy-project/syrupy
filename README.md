@@ -206,9 +206,8 @@ These are the cli options exposed to `pytest` by the plugin.
 
 ### Assertion Options
 
-These are the options available on the `snapshot` assertion fixture.
-Use of these options are one shot and do not persist across assertions.
-For more persistent options see [advanced usage](#advanced-usage).
+Options passed to the `snapshot` fixture apply only to the next assertion.
+To reuse options across assertions, create a fixture with [`snapshot.with_defaults`](#advanced-usage).
 
 #### `matcher`
 
