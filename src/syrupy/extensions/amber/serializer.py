@@ -469,6 +469,7 @@ class AmberDataSerializer:
         values = list(data)
         return cls.serialize_custom_iterable(
             data=data,
+            resolve_data=values,
             resolve_entries=(range(len(values)), item_getter, None),
             open_paren=open_paren,
             close_paren=close_paren,
@@ -686,6 +687,7 @@ class AmberDataSerializer:
         *,
         data: "SerializableData",
         resolve_entries: "IterableEntries",
+        resolve_data: "SerializableData | None" = None,
         open_paren: str | None = None,
         close_paren: str | None = None,
         depth: int = 0,
@@ -703,12 +705,16 @@ class AmberDataSerializer:
     ) -> str:
         """
         Utility to serialize a custom iterable.
+
+        ``resolve_data`` overrides the object used to resolve entries when it
+        differs from ``data``, which still controls the rendered type name.
         """
         child_depth = depth + 1
 
         keys, get_value, include_value = resolve_entries
+        source = data if resolve_data is None else resolve_data
         key_values = (
-            (key, get_value(data, key))
+            (key, get_value(source, key))
             for key in keys
             if (not exclude or not exclude(prop=key, path=path))
             and (not include or include(prop=key, path=path))

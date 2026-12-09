@@ -189,6 +189,16 @@ def test_list(snapshot, actual):
     assert actual == snapshot
 
 
+def test_generator_serialization():
+    assert AmberDataSerializer.serialize(x for x in range(3)) == (
+        "generator(\n  0,\n  1,\n  2,\n)"
+    )
+    assert AmberDataSerializer.serialize(x for x in []) == "generator(\n)"
+    assert AmberDataSerializer.serialize([(x for x in range(2))]) == (
+        "list([\n  generator(\n    0,\n    1,\n  ),\n])"
+    )
+
+
 list_cycle = [1, 2, 3]
 list_cycle.append(list_cycle)
 
