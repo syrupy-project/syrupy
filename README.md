@@ -288,6 +288,25 @@ def test_bar(snapshot):
 # ---
 ```
 
+To make floating-point snapshots less sensitive to insignificant precision differences, round every float before it is serialized:
+
+```py
+from syrupy.matchers import path_type
+
+
+def test_float_precision(snapshot):
+    actual = {"ratio": 2.0 / 3.0}
+
+    assert actual == snapshot(
+        matcher=path_type(
+            types=(float,),
+            replacer=lambda data, _: round(data, 5),
+        )
+    )
+```
+
+The stored snapshot contains `0.66667` instead of the full floating-point representation. Use a path mapping instead of `types` when only specific fields should be rounded.
+
 > NOTE: When `regex` is `True` all matcher mappings are treated as regex patterns
 
 ###### `path_value(mapping, *, types, replacer, **kwargs)`
