@@ -3,6 +3,7 @@ import inspect
 import json
 from collections import OrderedDict
 from collections.abc import Iterable
+from pathlib import PurePath
 from types import (
     FunctionType,
     GeneratorType,
@@ -79,6 +80,9 @@ class JSONSnapshotExtension(SingleFileSnapshotExtension):
 
         if isinstance(data, (int, float, str)) or data is None:
             return data
+
+        if isinstance(data, PurePath):
+            return data.as_posix()
 
         filtered_dct: dict[Any, Any]
         if isinstance(data, (dict,)):
