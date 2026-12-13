@@ -23,6 +23,12 @@ classifiers = [
 ]
 dependencies = ["pytest (>= 8.0.0)"]
 
+[project.optional-dependencies]
+visual = [
+    "pillow>=10.0.0",
+    "pixelmatch>=0.3.0",
+]
+
 [project.urls]
 repository = "https://github.com/syrupy-project/syrupy"
 
@@ -40,6 +46,8 @@ test = [
     "attrs>=26.1.0,<27",
     "numpy>=2.0.0,<3",
     "pandas>=2.2.0,<4",
+    "pillow>=10.0.0",
+    "pixelmatch>=0.3.0",
 ]
 dev = [
     "mypy>=2.1.0,<3",
