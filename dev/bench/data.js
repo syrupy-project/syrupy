@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797191771935,
+  "lastUpdate": 1797192629199,
   "repoUrl": "https://github.com/syrupy-project/syrupy",
   "entries": {
     "Benchmark": [
@@ -23443,6 +23443,58 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.41352308087349915",
             "extra": "mean: 701.4098633999993 msec\nrounds: 5"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noahnu@gmail.com",
+            "name": "Noah Ulster",
+            "username": "noahnu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "6c7571cc958e618971d059f70cadd93a62860bf8",
+          "message": "refactor: resolve amber iterable entries through the getter (#1348)\n\nserialize_custom_iterable already takes a getter for entry lookup. Generators index the materialized sequence through that getter. Lists and tuples still use item_getter on the original object.",
+          "timestamp": "2026-12-13T15:09:38-05:00",
+          "tree_id": "e4a592bfb7c835148b3a2906a1355857ad32068c",
+          "url": "https://github.com/syrupy-project/syrupy/commit/6c7571cc958e618971d059f70cadd93a62860bf8"
+        },
+        "date": 1797192628008,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_reads",
+            "value": 1.0766660143319553,
+            "unit": "iter/sec",
+            "range": "stddev: 0.07984884356221873",
+            "extra": "mean: 928.7931323999999 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_writes",
+            "value": 1.0038910221715862,
+            "unit": "iter/sec",
+            "range": "stddev: 0.17768035496542112",
+            "extra": "mean: 996.1240592000024 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_partial_selection.py::test_partial_selection_teardown",
+            "value": 1.6919697809012881,
+            "unit": "iter/sec",
+            "range": "stddev: 0.004475048130851689",
+            "extra": "mean: 591.027104200002 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_standard.py::test_standard",
+            "value": 0.964846829284534,
+            "unit": "iter/sec",
+            "range": "stddev: 0.28367701895255026",
+            "extra": "mean: 1.0364339392000006 sec\nrounds: 5"
           }
         ]
       }
