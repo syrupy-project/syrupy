@@ -301,6 +301,45 @@ Only runs replacement for objects at a matching path where the value of the mapp
 
 > See `test_regex_matcher_str_value` for example usage.
 
+###### `round_floats(*, ndigits=None, rel=None, abs=None)`
+
+Rounds `float` and `decimal.Decimal` values before serialization so snapshots stay stable across platforms and minor numeric drift.
+Parameter names match `pytest.approx` (`rel` / `abs`). NaN and infinity values are left unchanged.
+When no arguments are given, values are rounded to 5 decimal places. Float inputs stay `float`; Decimal inputs stay `Decimal`.
+
+| Argument  | Description                                                                                    |
+| --------- | ---------------------------------------------------------------------------------------------- |
+| `ndigits` | Passed to `round(data, ndigits)`. Cannot be combined with `rel` or `abs`.                      |
+| `rel`     | Relative tolerance used with `abs` to snap values onto a grid of `max(abs, rel * abs(data))`. |
+| `abs`     | Absolute tolerance used with `rel` to snap values onto a grid of `max(abs, rel * abs(data))`. |
+
+```py
+from decimal import Decimal
+
+from syrupy.matchers import round_floats
+
+
+def test_floats(snapshot):
+    assert {
+        "value": 1.23456789,
+        "precise": Decimal("1.23456789"),
+    } == snapshot(matcher=round_floats(rel=1e-3, abs=1e-3))
+```
+
+To apply float/Decimal rounding to all snapshot assertions in a module, combine with `with_defaults` in `conftest.py`:
+
+```py
+# conftest.py
+import pytest
+
+from syrupy.matchers import round_floats
+
+
+@pytest.fixture
+def snapshot(snapshot):
+    return snapshot.with_defaults(matcher=round_floats(rel=1e-3, abs=1e-3))
+```
+
 #### `exclude`
 
 This allows you to filter out object properties from the serialized snapshot.
