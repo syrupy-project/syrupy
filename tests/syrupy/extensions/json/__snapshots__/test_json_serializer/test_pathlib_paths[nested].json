@@ -1,0 +1,4 @@
+{
+  "nested": "/var/log/app.log",
+  "sibling": "a/b"
+}
