@@ -24,6 +24,9 @@ from syrupy.data import (
     Snapshot,
     SnapshotCollection,
 )
+from syrupy.extensions.amber.optional_plugins import (
+    get_optional_amber_serializer_plugins,
+)
 from syrupy.utils import (
     MAX_PATH_COMPONENT,
     exclusive_file_lock,
@@ -383,11 +386,25 @@ class AmberDataSerializer:
                 visited.discard(data_id)
 
     @classmethod
+    def _iter_serializer_plugins(
+        cls,
+    ) -> Iterable[type["AmberDataSerializerPlugin"]]:
+        """Yield explicit serializer plugins, then any soft-auto optional plugins."""
+        seen: set[type[AmberDataSerializerPlugin]] = set()
+        for plugin in (
+            *(cls.serializer_plugins or ()),
+            *get_optional_amber_serializer_plugins(),
+        ):
+            if plugin in seen:
+                continue
+            seen.add(plugin)
+            yield plugin
+
+    @classmethod
     def _assign_serialize_method(cls, data: "SerializableData") -> Callable[..., str]:
-        if cls.serializer_plugins:
-            for plugin in cls.serializer_plugins:
-                if plugin.is_data_serializable(data):
-                    return plugin.serialize
+        for plugin in cls._iter_serializer_plugins():
+            if plugin.is_data_serializable(data):
+                return plugin.serialize
 
         if isinstance(data, str):
             return cls.serialize_string
