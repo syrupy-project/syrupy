@@ -28,6 +28,12 @@ Syrupy upholds three principles:
 python -m pip install syrupy
 ```
 
+For visual PNG snapshot comparison (pixel diffs and `.received.png` / `.diff.png` sidecars), install the optional extra:
+
+```shell
+python -m pip install 'syrupy[visual]'
+```
+
 ### Pytest and Python Compatibility
 
 Syrupy will always be compatible with the latest version of Python and Pytest. If you're running an old version of Python or Pytest, you will need to use an older major version of Syrupy:
@@ -495,8 +501,26 @@ Syrupy comes with a few built-in preset configurations for you to choose from. Y
 
 - **`SingleFileSnapshotExtension`**: This extension creates one `.raw` file per test case. Note that the default behavior of the SingleFileSnapshotExtension is to write raw bytes to disk. There is no further "serialization" that happens. The `SingleFileSnapshotExtension` is mostly used as a building block for other extensions such as the image extensions, the JSON extension, as well as the `SingleFileAmberSnapshotExtension` extension. In the default "binary" mode, attempting to serialize a non-byte-like object will throw a TypeError.
 - **`PNGImageSnapshotExtension`**: An extension of single file, this should be used to produce `.png` files from a byte string.
+- **`VisualPNGSnapshotExtension`**: An optional extension (`syrupy[visual]`) that compares PNG bytes with [pixelmatch](https://pypi.org/project/pixelmatch/) and writes `.received.png` / `.diff.png` next to the snapshot on mismatch. Tune sensitivity by subclassing and setting `threshold` (default `0.1`) and `max_diff_pixels` (default `0`).
 - **`SVGImageSnapshotExtension`**: Another extension of single file. This produces `.svg` files from an svg string.
 - **`JSONSnapshotExtension`**: Another extension of single file. This produces `.json` files from dictionaries and lists. `pathlib.Path` / `PurePath` values are serialized as posix strings.
+
+Example using the visual PNG extension:
+
+```py
+import pytest
+
+from syrupy.extensions.visual import VisualPNGSnapshotExtension
+
+
+@pytest.fixture
+def snapshot_png(snapshot):
+    return snapshot.use_extension(VisualPNGSnapshotExtension)
+
+
+def test_image(snapshot_png, image_bytes):
+    assert image_bytes == snapshot_png
+```
 
 #### Serializer plugins
 
@@ -663,6 +687,7 @@ addopts = --snapshot-ignore-file-extensions dvc,tmp,zip
 - [JPEG image extension](https://github.com/syrupy-project/syrupy/tree/main/tests/examples/test_custom_image_extension.py)
 - [Path contents extension](https://github.com/syrupy-project/syrupy/tree/main/tests/examples/test_path_contents_extension.py) -- snapshot file/directory *contents* as a custom extension (Path *objects* are built-in; directory trees are not mirrored under `__snapshots__`)
 - [Built-in image extensions](https://github.com/syrupy-project/syrupy/blob/main/tests/syrupy/extensions/image/test_image_svg.py)
+- [Visual PNG extension](https://github.com/syrupy-project/syrupy/blob/main/tests/examples/test_visual_png_extension.py)
 - [Amber Serializer Plugins](https://github.com/syrupy-project/syrupy/blob/main/tests/syrupy/extensions/amber/test_amber_serializer_plugins.py) -- NumPy, pandas, attrs, and Pydantic are opt-in; `auto_serializer_plugins` enables every installed optional plugin (stdlib dataclasses are built-in)
 
 ### Inline Snapshots
