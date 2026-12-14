@@ -45,6 +45,64 @@
     ),
   })
 # ---
+# name: test_nested_numpy_pandas
+  dict({
+    'arr': ndarray(
+      dtype='int64',
+      shape=tuple(
+        2,
+      ),
+      data=list([
+        1,
+        2,
+      ]),
+    ),
+    'df': DataFrame(
+      index=list([
+        0,
+      ]),
+      index_names=list([
+        None,
+      ]),
+      columns=list([
+        'x',
+        'y',
+      ]),
+      columns_names=list([
+        None,
+      ]),
+      dtypes=list([
+        'int64',
+        'float64',
+      ]),
+      data=list([
+        list([
+          1,
+          2.5,
+        ]),
+      ]),
+    ),
+    'nested': dict({
+      'scalar': int64(
+        dtype='int64',
+        item=9,
+      ),
+      'series': Series(
+        name='s',
+        index=list([
+          0,
+        ]),
+        index_names=list([
+          None,
+        ]),
+        dtype='float64',
+        data=list([
+          3.0,
+        ]),
+      ),
+    }),
+  })
+# ---
 # name: test_nested_structures
   Outer(
     middle=Middle(
@@ -53,6 +111,80 @@
     ),
     tags=list([
       'c',
+    ]),
+  )
+# ---
+# name: test_numpy_ndarray_auto
+  ndarray(
+    dtype='int64',
+    shape=tuple(
+      2,
+      2,
+    ),
+    data=list([
+      list([
+        1,
+        2,
+      ]),
+      list([
+        3,
+        4,
+      ]),
+    ]),
+  )
+# ---
+# name: test_numpy_scalar_auto
+  float64(
+    dtype='float64',
+    item=1.5,
+  )
+# ---
+# name: test_pandas_dataframe_auto
+  DataFrame(
+    index=list([
+      'y',
+      'x',
+    ]),
+    index_names=list([
+      None,
+    ]),
+    columns=list([
+      'b',
+      'a',
+    ]),
+    columns_names=list([
+      None,
+    ]),
+    dtypes=list([
+      'int64',
+      'float64',
+    ]),
+    data=list([
+      list([
+        2,
+        1.5,
+      ]),
+      list([
+        1,
+        2.5,
+      ]),
+    ]),
+  )
+# ---
+# name: test_pandas_series_auto
+  Series(
+    name='counts',
+    index=list([
+      'a',
+      'b',
+    ]),
+    index_names=list([
+      None,
+    ]),
+    dtype='int64',
+    data=list([
+      1,
+      2,
     ]),
   )
 # ---

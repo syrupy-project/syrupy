@@ -1,8 +1,10 @@
-"""Tests for the Amber serializer plugins for attrs and Pydantic models."""
+"""Tests for Amber serializer plugins (attrs, Pydantic, NumPy, pandas)."""
 
 from dataclasses import dataclass
 
 import attr
+import numpy as np
+import pandas as pd
 import pytest
 from pydantic import BaseModel
 
@@ -162,6 +164,45 @@ def test_complex_pydantic_model(snapshot_pydantic):
         values=[Inner(val=1), Inner(val=2)],
     )
     assert data == snapshot_pydantic
+
+
+def test_numpy_ndarray_auto(snapshot):
+    """NumPy ndarrays soft-auto-enable on the default Amber serializer."""
+    assert np.array([[1, 2], [3, 4]], dtype=np.int64) == snapshot
+
+
+def test_numpy_scalar_auto(snapshot):
+    """NumPy scalars soft-auto-enable on the default Amber serializer."""
+    assert np.float64(1.5) == snapshot
+
+
+def test_pandas_dataframe_auto(snapshot):
+    """pandas DataFrames soft-auto-enable on the default Amber serializer."""
+    # Column order intentionally not alphabetical to assert stability.
+    df = pd.DataFrame(
+        {"b": [2, 1], "a": [1.5, 2.5]},
+        index=["y", "x"],
+    )
+    assert df == snapshot
+
+
+def test_pandas_series_auto(snapshot):
+    """pandas Series soft-auto-enable on the default Amber serializer."""
+    series = pd.Series([1, 2], name="counts", index=["a", "b"], dtype="int64")
+    assert series == snapshot
+
+
+def test_nested_numpy_pandas(snapshot):
+    """Nested NumPy/pandas values serialize via soft-auto plugins."""
+    data = {
+        "arr": np.array([1, 2], dtype=np.int64),
+        "df": pd.DataFrame({"x": [1], "y": [2.5]}),
+        "nested": {
+            "series": pd.Series([3.0], name="s"),
+            "scalar": np.int64(9),
+        },
+    }
+    assert data == snapshot
 
 
 # endregion
