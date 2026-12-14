@@ -2,6 +2,7 @@ from collections import (
     OrderedDict,
     namedtuple,
 )
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 import pytest
 
@@ -251,3 +252,18 @@ def test_function_local(snapshot_json):
         return 1
 
     assert snapshot_json == local_function_to_test
+
+
+@pytest.mark.parametrize(
+    "actual",
+    [
+        Path("/tmp/foo/bar"),
+        PurePosixPath("relative/posix/path"),
+        PureWindowsPath(r"C:\Users\syrupy"),
+        {"nested": Path("/var/log/app.log"), "sibling": PurePosixPath("a/b")},
+    ],
+    ids=["path", "pure_posix", "pure_windows", "nested"],
+)
+def test_pathlib_paths(snapshot_json, actual):
+    """Path/PurePath serialize as posix strings for cross-platform snapshots (#829)."""
+    assert actual == snapshot_json

@@ -4,7 +4,7 @@ import inspect
 from abc import ABC, abstractmethod
 from collections import OrderedDict
 from collections.abc import Callable, Generator, Iterable
-from pathlib import Path
+from pathlib import Path, PurePath
 from tempfile import NamedTemporaryFile
 from types import (
     FunctionType,
@@ -394,6 +394,8 @@ class AmberDataSerializer:
             return cls.serialize_string
         elif isinstance(data, (int, float)):
             return cls.serialize_number
+        elif isinstance(data, PurePath):
+            return cls.serialize_path
         elif isinstance(data, (set, frozenset)):
             return cls.serialize_set
         elif isinstance(data, (dict, MappingProxyType)):
@@ -421,6 +423,22 @@ class AmberDataSerializer:
         visited: set[Any] | None = None,
     ) -> str:
         return cls.__serialize_plain(data=data, depth=depth)
+
+    @classmethod
+    def serialize_path(
+        cls,
+        data: PurePath,
+        *,
+        depth: int = 0,
+        exclude: "PropertyFilter | None" = None,
+        include: "PropertyFilter | None" = None,
+        matcher: "PropertyMatcher | None" = None,
+        path: "PropertyPath" = (),
+        visited: set[Any] | None = None,
+    ) -> str:
+        # Stable cross-platform form: always Path(...) with posix separators,
+        # never PosixPath/WindowsPath platform-specific reprs.
+        return cls.with_indent(f"Path({data.as_posix()!r})", depth)
 
     @classmethod
     def serialize_string(
