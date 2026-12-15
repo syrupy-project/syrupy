@@ -199,6 +199,30 @@ def test_generator_serialization():
     )
 
 
+def test_iterator_serialization():
+    # map, filter, zip, enumerate and plain iterators are Iterator, like
+    # generators, so their entries have to be materialized before they are read.
+    doubled = map(lambda x: x * 2, range(3))  # noqa: C417 - a map object is the subject
+    assert AmberDataSerializer.serialize(doubled) == "map(\n  0,\n  2,\n  4,\n)"
+    assert AmberDataSerializer.serialize(filter(None, [0, 1, 2])) == (
+        "filter(\n  1,\n  2,\n)"
+    )
+    assert AmberDataSerializer.serialize(zip([1, 2], [3, 4], strict=True)) == (
+        "zip(\n  tuple(\n    1,\n    3,\n  ),\n  tuple(\n    2,\n    4,\n  ),\n)"
+    )
+    assert AmberDataSerializer.serialize(enumerate(["a"])) == (
+        "enumerate(\n  tuple(\n    0,\n    'a',\n  ),\n)"
+    )
+    assert AmberDataSerializer.serialize(iter([1, 2])) == (
+        "list_iterator(\n  1,\n  2,\n)"
+    )
+    inner = map(lambda x: x, range(2))  # noqa: C417 - a map object is the subject
+    assert (
+        AmberDataSerializer.serialize([inner])
+        == "list([\n  map(\n    0,\n    1,\n  ),\n])"
+    )
+
+
 list_cycle = [1, 2, 3]
 list_cycle.append(list_cycle)
 

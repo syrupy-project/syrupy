@@ -1,3 +1,4 @@
+import json
 from collections import (
     OrderedDict,
     namedtuple,
@@ -251,3 +252,16 @@ def test_function_local(snapshot_json):
         return 1
 
     assert snapshot_json == local_function_to_test
+
+
+def test_iterator_serialization():
+    ext = JSONSnapshotExtension()
+    doubled = map(lambda x: x * 2, range(3))  # noqa: C417 - a map object is the subject
+    assert json.loads(ext.serialize(doubled)) == [0, 2, 4]
+    assert json.loads(ext.serialize(filter(None, [0, 1, 2]))) == [1, 2]
+    assert json.loads(ext.serialize(zip([1, 2], [3, 4], strict=True))) == [
+        [1, 3],
+        [2, 4],
+    ]
+    assert json.loads(ext.serialize(enumerate("ab"))) == [[0, "a"], [1, "b"]]
+    assert json.loads(ext.serialize(iter([1, 2]))) == [1, 2]

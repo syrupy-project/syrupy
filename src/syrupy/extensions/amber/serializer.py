@@ -3,12 +3,11 @@ import dataclasses
 import inspect
 from abc import ABC, abstractmethod
 from collections import OrderedDict
-from collections.abc import Callable, Generator, Iterable
+from collections.abc import Callable, Generator, Iterable, Iterator
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from types import (
     FunctionType,
-    GeneratorType,
     MappingProxyType,
 )
 from typing import (
@@ -402,7 +401,7 @@ class AmberDataSerializer:
             return cls.serialize_namedtuple
         elif dataclasses.is_dataclass(data) and not isinstance(data, type):
             return cls.serialize_dataclass
-        elif isinstance(data, (list, tuple, GeneratorType)):
+        elif isinstance(data, (list, tuple, Iterator)):
             return cls.serialize_iterable
         elif isinstance(data, FunctionType):
             return cls.serialize_function
@@ -469,7 +468,7 @@ class AmberDataSerializer:
         values = list(data)
         entry_getter = (
             (lambda _, index: item_getter(values, index))
-            if isinstance(data, GeneratorType)
+            if isinstance(data, Iterator)
             else item_getter
         )
         return cls.serialize_custom_iterable(
