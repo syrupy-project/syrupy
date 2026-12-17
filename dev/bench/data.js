@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797306214171,
+  "lastUpdate": 1797515965887,
   "repoUrl": "https://github.com/syrupy-project/syrupy",
   "entries": {
     "Benchmark": [
@@ -23703,6 +23703,58 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.252304424163108",
             "extra": "mean: 735.5586633999991 msec\nrounds: 5"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "mohithkumar808@gmail.com",
+            "name": "Mohith-Kumar28",
+            "username": "Mohith-Kumar28"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "4b51a79c9a47b33b956792347e14272f3b497c62",
+          "message": "fix: serialize every iterator, not only generators (#1357)\n\nmap, filter, zip, enumerate and plain iterators are Iterator just like\ngenerators, but only GeneratorType was dispatched to serialize_iterable. A map\nobject fell through to serialize_unknown, whose attribute walk finds nothing\npublic, so it serialized as an empty \"map()\" and the snapshot passed whatever\nthe data was. The JSON extension had the same gap and wrote the class name into\nthe snapshot instead.\n\nBoth now dispatch on Iterator and read the entries from the materialized\nvalues, keeping the original object for the rendered type name, the same shape\ngenerators already use.\n\nTests cover map, filter, zip, enumerate, iter() and a nested map in both\nextensions.",
+          "timestamp": "2026-12-17T08:58:40-05:00",
+          "tree_id": "140f847d34001f43450f3311a968a4fed6efc51e",
+          "url": "https://github.com/syrupy-project/syrupy/commit/4b51a79c9a47b33b956792347e14272f3b497c62"
+        },
+        "date": 1797515965029,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_reads",
+            "value": 1.41240972848047,
+            "unit": "iter/sec",
+            "range": "stddev: 0.11549405082433897",
+            "extra": "mean: 708.0098500000013 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_writes",
+            "value": 1.3259883279129574,
+            "unit": "iter/sec",
+            "range": "stddev: 0.22238977338847443",
+            "extra": "mean: 754.1544514000002 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_partial_selection.py::test_partial_selection_teardown",
+            "value": 2.018169917165908,
+            "unit": "iter/sec",
+            "range": "stddev: 0.006244541025496752",
+            "extra": "mean: 495.49841740000176 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_standard.py::test_standard",
+            "value": 1.164447430963323,
+            "unit": "iter/sec",
+            "range": "stddev: 0.43070292475510247",
+            "extra": "mean: 858.7764233999991 msec\nrounds: 5"
           }
         ]
       }
