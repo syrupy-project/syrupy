@@ -2,10 +2,9 @@ import datetime
 import inspect
 import json
 from collections import OrderedDict
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from types import (
     FunctionType,
-    GeneratorType,
 )
 from typing import (
     TYPE_CHECKING,
@@ -122,7 +121,7 @@ class JSONSnapshotExtension(SingleFileSnapshotExtension):
                 )
             return filtered_dct
 
-        if isinstance(data, (set, frozenset, list, tuple, GeneratorType)):
+        if isinstance(data, (set, frozenset, list, tuple, Iterator)):
             filtered_lst: list[Any] = []
             iterable = (
                 cls.sort(data) if isinstance(data, (set, frozenset)) else list(data)
