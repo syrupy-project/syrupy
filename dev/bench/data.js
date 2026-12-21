@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797863282976,
+  "lastUpdate": 1797863307380,
   "repoUrl": "https://github.com/syrupy-project/syrupy",
   "entries": {
     "Benchmark": [
@@ -23963,6 +23963,58 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.4198745359614597",
             "extra": "mean: 712.217935999999 msec\nrounds: 5"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "adb2348e0717cf4e408e9a7e70a0236abed1b4c4",
+          "message": "chore(deps): update actions/upload-pages-artifact action to v5.0.1 (#1363)\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-21T09:27:28-05:00",
+          "tree_id": "3d731249b5f734312fa3d73f23a651e073a7b4da",
+          "url": "https://github.com/syrupy-project/syrupy/commit/adb2348e0717cf4e408e9a7e70a0236abed1b4c4"
+        },
+        "date": 1797863306268,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_reads",
+            "value": 0.9499828168438054,
+            "unit": "iter/sec",
+            "range": "stddev: 0.10894599800327492",
+            "extra": "mean: 1.0526506188000013 sec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_writes",
+            "value": 0.9168682290068589,
+            "unit": "iter/sec",
+            "range": "stddev: 0.17429505487027902",
+            "extra": "mean: 1.090669267800007 sec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_partial_selection.py::test_partial_selection_teardown",
+            "value": 1.4551407279592492,
+            "unit": "iter/sec",
+            "range": "stddev: 0.002282737247477914",
+            "extra": "mean: 687.2187553999964 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_standard.py::test_standard",
+            "value": 0.8701290960020045,
+            "unit": "iter/sec",
+            "range": "stddev: 0.3308983196525121",
+            "extra": "mean: 1.1492547537999998 sec\nrounds: 5"
           }
         ]
       }
