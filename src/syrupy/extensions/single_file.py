@@ -316,9 +316,7 @@ class SingleFileAmberSnapshotExtension(SingleFileSnapshotExtension):
         if not snapshot_collection or not snapshot_collection.has_snapshots:
             return None
 
-        snapshot = next(iter(snapshot_collection), None)
-        if not snapshot:
-            return None
+        snapshot = next(iter(snapshot_collection))
 
         if snapshot_collection.tainted or snapshot.tainted:
             raise TaintedSnapshotError(snapshot_data=snapshot.data)

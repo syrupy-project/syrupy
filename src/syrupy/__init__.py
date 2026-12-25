@@ -195,12 +195,9 @@ def pytest_assertrepr_compare(
             return [assert_msg] + left.get_assert_diff(
                 diff_mode=config.option.diff_mode
             )
-        elif isinstance(right, SnapshotAssertion):
-            assert_msg = reset(f"{received_name} {op} {snapshot_name(right.name)}")
-            return [assert_msg] + right.get_assert_diff(
-                diff_mode=config.option.diff_mode
-            )
-    return None
+        assert isinstance(right, SnapshotAssertion)
+        assert_msg = reset(f"{received_name} {op} {snapshot_name(right.name)}")
+        return [assert_msg] + right.get_assert_diff(diff_mode=config.option.diff_mode)
 
 
 def pytest_sessionstart(session: Any) -> None:

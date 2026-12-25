@@ -309,6 +309,45 @@ def test_remove_unused_tracks_locations_for_sidecar_cleanup(tmp_path: Path):
         set_snapshot_file_lock(False)
 
 
+def test_ran_item_ignores_unknown_outcomes():
+    session = _session()
+    session._selected_items = {"test_a.py::test_a": ItemStatus.NOT_RUN}
+
+    session.ran_item("test_a.py::test_a", "exploded")  # type: ignore[arg-type]
+
+    assert session._selected_items["test_a.py::test_a"] is ItemStatus.NOT_RUN
+
+
+def test_publish_write_sidecars_is_noop_without_workeroutput():
+    session = _session()
+    session._written_snapshot_locations.add(LOCATION)
+
+    session._publish_write_sidecars()
+
+
+def test_worker_finish_publishes_sidecars_and_report(monkeypatch):
+    monkeypatch.setenv("PYTEST_XDIST_WORKER", "gw0")
+    worker = _session(workeroutput={})
+    worker._written_snapshot_locations.add(LOCATION)
+
+    assert worker.finish() == 0
+    output = worker.pytest_session.config.workeroutput
+    assert output["syrupy_write_sidecars"] == [LOCATION]
+    assert "syrupy_report" in output
+
+
+def test_worker_finish_skips_report_when_unused_detection_disabled(monkeypatch):
+    monkeypatch.setenv("PYTEST_XDIST_WORKER", "gw0")
+    worker = _session(workeroutput={})
+    worker.pytest_session.config.option.disable_unused_snapshots = True
+    worker._written_snapshot_locations.add(LOCATION)
+
+    assert worker.finish() == 0
+    output = worker.pytest_session.config.workeroutput
+    assert output["syrupy_write_sidecars"] == [LOCATION]
+    assert "syrupy_report" not in output
+
+
 def test_ran_items_skips_selected_missing_from_collected():
     """Regression for Windows xdist: selected without collected must not KeyError."""
     report = SnapshotReport(

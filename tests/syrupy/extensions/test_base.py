@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from syrupy.constants import DIFF_LINE_COUNT_LIMIT
@@ -27,6 +29,17 @@ def test_is_snapshot_location(file_extension, location, expected):
     extension = AmberSnapshotExtension()
     extension.file_extension = file_extension
     assert extension.is_snapshot_location(location=location) is expected
+
+
+def test_write_snapshot_does_nothing_when_queue_is_empty(tmp_path: Path):
+    snapshot_location = tmp_path / "empty.ambr"
+
+    AmberSnapshotExtension.write_snapshot(
+        snapshot_location=str(snapshot_location),
+        snapshots=[],
+    )
+
+    assert not snapshot_location.exists()
 
 
 class SnapshotReporterNoContext(SnapshotReporter):

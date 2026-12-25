@@ -273,6 +273,34 @@ def test_sanitized_truncated_name_matches_stored_stem():
     )
 
 
+def test_truncated_snapshot_does_not_match_wrong_parent_or_suffix():
+    long_location = _parametrized_location(
+        f"/tests/module/test_file.py::test_long[{'a' * 300}]"
+    )
+    basename = SingleFileSnapshotExtension.get_snapshot_name(
+        test_location=long_location
+    )
+
+    assert not SingleFileSnapshotExtension.matches_test_location(
+        test_location=long_location,
+        snapshot_location=f"/tests/module/__snapshots__/other/{basename}.raw",
+    )
+    assert not SingleFileSnapshotExtension.matches_test_location(
+        test_location=long_location,
+        snapshot_location=_single_file_path(basename, "json"),
+    )
+    assert SingleFileSnapshotExtension._snapshot_stem(f"{basename}.raw") == basename
+    assert SingleFileSnapshotExtension._snapshot_stem(f"{basename}.json") is None
+
+
+class _ExtensionlessExtension(SingleFileSnapshotExtension):
+    file_extension = ""
+
+
+def test_extensionless_snapshot_stem_is_the_filename():
+    assert _ExtensionlessExtension._snapshot_stem("test_example") == "test_example"
+
+
 def test_untruncated_parametrized_single_file_snapshot_still_matches():
     short_location = _parametrized_location("/tests/module/test_file.py::test_long[a]")
     basename = SingleFileSnapshotExtension.get_snapshot_name(

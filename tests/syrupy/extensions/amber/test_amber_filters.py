@@ -14,6 +14,16 @@ def test_filters_path_noop():
         paths()
 
 
+def test_filters_paths_include_noop():
+    with pytest.raises(TypeError, match="At least 1 path argument is required."):
+        paths_include()
+
+
+def test_filters_paths_include_rejects_non_sequence():
+    with pytest.raises(TypeError, match="Unexpected argument. Expected list/tuple."):
+        paths_include("nested.path")  # type: ignore[arg-type]
+
+
 def test_filters_expected_paths(snapshot):
     actual = {
         0: "some value",
