@@ -3,7 +3,7 @@ from collections import (
     namedtuple,
 )
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 import pytest
 
@@ -448,3 +448,18 @@ def test_version_marker_after_snapshot_is_malformed(tmp_path: Path) -> None:
 
     with pytest.raises(MalformedAmberFile, match="Version must be specified"):
         AmberDataSerializer.read_file(str(path))
+
+
+@pytest.mark.parametrize(
+    "actual",
+    [
+        Path("/tmp/foo/bar"),
+        PurePosixPath("relative/posix/path"),
+        PureWindowsPath(r"C:\Users\syrupy"),
+        {"nested": Path("/var/log/app.log"), "sibling": PurePosixPath("a/b")},
+    ],
+    ids=["path", "pure_posix", "pure_windows", "nested"],
+)
+def test_pathlib_paths(snapshot, actual):
+    """Path/PurePath serialize with a stable Path(...) posix form (#829)."""
+    assert actual == snapshot

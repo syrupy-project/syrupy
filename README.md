@@ -486,7 +486,7 @@ Syrupy comes with a few built-in preset configurations for you to choose from. Y
 
 **Amber Extensions**
 
-- **`AmberSnapshotExtension`**: This is the default extension which generates `.ambr` files. Serialization of most data types are supported, including stdlib dataclasses.
+- **`AmberSnapshotExtension`**: This is the default extension which generates `.ambr` files. Serialization of most data types are supported, including stdlib dataclasses and `pathlib.Path` / `PurePath` (stable `Path('...')` with posix separators).
   - Line control characters are normalized when snapshots are generated i.e. `\r` and `\n` characters are all written as `\n`. This is to allow interoperability of snapshots between operating systems that use disparate line control characters.
   - **Serializer plugins**: NumPy, pandas, attrs, and Pydantic are **opt-in**. Enable specific plugins with `serializer_plugins`, or set `AmberDataSerializer.auto_serializer_plugins = True` to enable every optional plugin whose package is installed. A future major release may change `auto_serializer_plugins` to default to `True`. See [Serializer plugins](#serializer-plugins). Floating-point noise can be stabilized with [`round_floats`](#round_floats-ndigitsnone-relnone-absnone).
 - **`SingleFileAmberSnapshotExtension`**: A variant of the `AmberSnapshotExtension` which writes 1 snapshot per file.
@@ -496,7 +496,7 @@ Syrupy comes with a few built-in preset configurations for you to choose from. Y
 - **`SingleFileSnapshotExtension`**: This extension creates one `.raw` file per test case. Note that the default behavior of the SingleFileSnapshotExtension is to write raw bytes to disk. There is no further "serialization" that happens. The `SingleFileSnapshotExtension` is mostly used as a building block for other extensions such as the image extensions, the JSON extension, as well as the `SingleFileAmberSnapshotExtension` extension. In the default "binary" mode, attempting to serialize a non-byte-like object will throw a TypeError.
 - **`PNGImageSnapshotExtension`**: An extension of single file, this should be used to produce `.png` files from a byte string.
 - **`SVGImageSnapshotExtension`**: Another extension of single file. This produces `.svg` files from an svg string.
-- **`JSONSnapshotExtension`**: Another extension of single file. This produces `.json` files from dictionaries and lists.
+- **`JSONSnapshotExtension`**: Another extension of single file. This produces `.json` files from dictionaries and lists. `pathlib.Path` / `PurePath` values are serialized as posix strings.
 
 #### Serializer plugins
 
@@ -633,6 +633,8 @@ The generated snapshot:
 }
 ```
 
+`pathlib.Path` / `PurePath` objects are serialized by Amber and JSON using a stable posix form. When a path embeds a machine-specific tmp root (or other volatile prefix), redact it with the same `path_value` matcher against the serialized string.
+
 #### Ignoring File Extensions (e.g. DVC Integration)
 
 If using a tool such as [DVC](https://dvc.org/) or other tool where you need to ignore files by file extension, you can update your `pytest.ini` like so:
@@ -659,6 +661,7 @@ addopts = --snapshot-ignore-file-extensions dvc,tmp,zip
 - [Custom comparator](https://github.com/syrupy-project/syrupy/tree/main/tests/integration/test_custom_comparator.py)
 - [Approximate comparator](https://github.com/syrupy-project/syrupy/blob/main/tests/examples/test_custom_approx_comparator.py)
 - [JPEG image extension](https://github.com/syrupy-project/syrupy/tree/main/tests/examples/test_custom_image_extension.py)
+- [Path contents extension](https://github.com/syrupy-project/syrupy/tree/main/tests/examples/test_path_contents_extension.py) -- snapshot file/directory *contents* as a custom extension (Path *objects* are built-in; directory trees are not mirrored under `__snapshots__`)
 - [Built-in image extensions](https://github.com/syrupy-project/syrupy/blob/main/tests/syrupy/extensions/image/test_image_svg.py)
 - [Amber Serializer Plugins](https://github.com/syrupy-project/syrupy/blob/main/tests/syrupy/extensions/amber/test_amber_serializer_plugins.py) -- NumPy, pandas, attrs, and Pydantic are opt-in; `auto_serializer_plugins` enables every installed optional plugin (stdlib dataclasses are built-in)
 

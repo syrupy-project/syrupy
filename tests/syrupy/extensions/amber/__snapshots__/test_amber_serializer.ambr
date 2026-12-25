@@ -420,6 +420,21 @@
 # name: test_parameter_with_dot[value.with.dot]
   'value.with.dot'
 # ---
+# name: test_pathlib_paths[nested]
+  dict({
+    'nested': Path('/var/log/app.log'),
+    'sibling': Path('a/b'),
+  })
+# ---
+# name: test_pathlib_paths[path]
+  Path('/tmp/foo/bar')
+# ---
+# name: test_pathlib_paths[pure_posix]
+  Path('relative/posix/path')
+# ---
+# name: test_pathlib_paths[pure_windows]
+  Path('C:/Users/syrupy')
+# ---
 # name: test_reflection.1
   SnapshotAssertion(
     name='reflectionA',
