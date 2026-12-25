@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798215725373,
+  "lastUpdate": 1798216496058,
   "repoUrl": "https://github.com/syrupy-project/syrupy",
   "entries": {
     "Benchmark": [
@@ -24223,6 +24223,58 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.06944572555756015",
             "extra": "mean: 590.8823643999966 msec\nrounds: 5"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noahnu@gmail.com",
+            "name": "Noah Ulster",
+            "username": "noahnu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f00d846bfae9da3dd4bb076b6fa60506d364bff7",
+          "message": "test: cover remaining error, xdist, and platform-specific paths (#1369)\n\nThe suite now exercises tainted snapshots, lock races, Windows lock helpers, and other previously untested branches, and drops two unreachable guards so coverage reflects real behavior.",
+          "timestamp": "2026-12-25T11:34:16-05:00",
+          "tree_id": "2b905cea090f9727ce3388aaf0d22cf352af7929",
+          "url": "https://github.com/syrupy-project/syrupy/commit/f00d846bfae9da3dd4bb076b6fa60506d364bff7"
+        },
+        "date": 1798216494785,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_reads",
+            "value": 1.7315676279650267,
+            "unit": "iter/sec",
+            "range": "stddev: 0.08416361440385307",
+            "extra": "mean: 577.5113739999981 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_writes",
+            "value": 1.4154276741752185,
+            "unit": "iter/sec",
+            "range": "stddev: 0.25148646043477185",
+            "extra": "mean: 706.5002460000003 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_partial_selection.py::test_partial_selection_teardown",
+            "value": 2.4126605260544514,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0026487978357090094",
+            "extra": "mean: 414.4801928000007 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_standard.py::test_standard",
+            "value": 1.601472856393288,
+            "unit": "iter/sec",
+            "range": "stddev: 0.06127867551864442",
+            "extra": "mean: 624.425194600002 msec\nrounds: 5"
           }
         ]
       }
