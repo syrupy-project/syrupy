@@ -5,6 +5,7 @@ import pytest
 
 from syrupy.constants import TEXT_ENCODING
 from syrupy.data import Snapshot, SnapshotCollection
+from syrupy.exceptions import TaintedSnapshotError
 from syrupy.extensions.amber.serializer import AmberDataSerializer
 from syrupy.extensions.single_file import SingleFileAmberSnapshotExtension
 from syrupy.utils import snapshot_write_sidecar_paths
@@ -37,6 +38,23 @@ def test_read_snapshot_data_from_missing_file_returns_none(tmp_path):
         session_id="test_id",
     )
     assert snapshot_data is None
+
+
+def test_read_snapshot_data_from_tainted_file_raises(tmp_path):
+    ins = SingleFileAmberSnapshotExtension()
+    location = tmp_path / "tainted.ambr"
+    location.write_text(
+        "# serializer version: 0\n# name: snapshot\n  'value'\n# ---\n",
+        encoding=TEXT_ENCODING,
+    )
+
+    with pytest.raises(TaintedSnapshotError) as exc_info:
+        ins.read_snapshot_data_from_location(
+            snapshot_location=str(location),
+            snapshot_name="snapshot",
+            session_id="tainted-single",
+        )
+    assert exc_info.value.snapshot_data == "'value'"
 
 
 def test_read_snapshot_data_from_empty_file_returns_none(tmp_path):

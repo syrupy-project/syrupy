@@ -152,6 +152,15 @@ def test_path_value_replaces_nested_value_in_literal_mode():
     assert "abc12345" not in serialized
 
 
+def test_compose_matchers_continues_after_strict_path_type_mismatch():
+    matcher = compose_matchers(
+        path_type({"id": (str,)}, strict=True),
+        path_type(types=(int,), replacer=lambda *_: "INT"),
+    )
+
+    assert matcher(data=4, path=(("id", int),)) == "INT"
+
+
 def test_multiple_matchers(snapshot):
     data = {"number": 1, "datetime": datetime.datetime.now(), "float": 1.3}
 
