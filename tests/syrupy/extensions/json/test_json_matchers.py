@@ -4,7 +4,7 @@ import random
 import pytest
 
 from syrupy.extensions.json import JSONSnapshotExtension
-from syrupy.matchers import path_type
+from syrupy.matchers import path_type, round_floats
 
 
 @pytest.fixture
@@ -29,3 +29,10 @@ def test_matcher(snapshot_json):
         }
     )
     assert snapshot_json(matcher=matcher) == content
+
+
+def test_round_floats_matcher(snapshot_json):
+    assert snapshot_json(matcher=round_floats(ndigits=3)) == {
+        "value": 1.23456789,
+        "nested": [2.0 / 3.0, 0.1 + 0.2],
+    }

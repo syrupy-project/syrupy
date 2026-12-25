@@ -84,6 +84,19 @@ class NumpySerializer(AmberDataSerializer):
     serializer_plugins = [NumpyPlugin]
 
 
+class NumpyPandasSerializer(AmberDataSerializer):
+    serializer_plugins = [NumpyPlugin, PandasPlugin]
+
+
+class AutoSerializer(AmberDataSerializer):
+    auto_serializer_plugins = True
+
+
+class NumpyAutoSerializer(AmberDataSerializer):
+    serializer_plugins = [NumpyPlugin]
+    auto_serializer_plugins = True
+
+
 # endregion
 
 
@@ -98,6 +111,14 @@ class AmberPydanticExtension(AmberSnapshotExtension):
 
 class AmberMixedExtension(AmberSnapshotExtension):
     serializer_class = MixedSerializer
+
+
+class AmberNumpyPandasExtension(AmberSnapshotExtension):
+    serializer_class = NumpyPandasSerializer
+
+
+class AmberAutoExtension(AmberSnapshotExtension):
+    serializer_class = AutoSerializer
 
 
 # endregion
@@ -119,6 +140,16 @@ def snapshot_pydantic(snapshot) -> AmberSnapshotExtension:
 @pytest.fixture
 def snapshot_mixed(snapshot) -> AmberSnapshotExtension:
     return snapshot.use_extension(AmberMixedExtension)
+
+
+@pytest.fixture
+def snapshot_numpy_pandas(snapshot) -> AmberSnapshotExtension:
+    return snapshot.use_extension(AmberNumpyPandasExtension)
+
+
+@pytest.fixture
+def snapshot_auto(snapshot) -> AmberSnapshotExtension:
+    return snapshot.use_extension(AmberAutoExtension)
 
 
 # endregion
@@ -172,34 +203,34 @@ def test_complex_pydantic_model(snapshot_pydantic):
     assert data == snapshot_pydantic
 
 
-def test_numpy_ndarray_auto(snapshot):
-    """NumPy ndarrays soft-auto-enable on the default Amber serializer."""
-    assert np.array([[1, 2], [3, 4]], dtype=np.int64) == snapshot
+def test_numpy_ndarray_plugin(snapshot_numpy_pandas):
+    """NumPy ndarrays serialize when NumpyPlugin is opted in."""
+    assert np.array([[1, 2], [3, 4]], dtype=np.int64) == snapshot_numpy_pandas
 
 
-def test_numpy_scalar_auto(snapshot):
-    """NumPy scalars soft-auto-enable on the default Amber serializer."""
-    assert np.float64(1.5) == snapshot
+def test_numpy_scalar_plugin(snapshot_numpy_pandas):
+    """NumPy scalars serialize when NumpyPlugin is opted in."""
+    assert np.float64(1.5) == snapshot_numpy_pandas
 
 
-def test_pandas_dataframe_auto(snapshot):
-    """pandas DataFrames soft-auto-enable on the default Amber serializer."""
+def test_pandas_dataframe_plugin(snapshot_numpy_pandas):
+    """pandas DataFrames serialize when PandasPlugin is opted in."""
     # Column order intentionally not alphabetical to assert stability.
     df = pd.DataFrame(
         {"b": [2, 1], "a": [1.5, 2.5]},
         index=["y", "x"],
     ).astype({"b": "int64", "a": "float64"})
-    assert df == snapshot
+    assert df == snapshot_numpy_pandas
 
 
-def test_pandas_series_auto(snapshot):
-    """pandas Series soft-auto-enable on the default Amber serializer."""
+def test_pandas_series_plugin(snapshot_numpy_pandas):
+    """pandas Series serialize when PandasPlugin is opted in."""
     series = pd.Series([1, 2], name="counts", index=["a", "b"], dtype="int64")
-    assert series == snapshot
+    assert series == snapshot_numpy_pandas
 
 
-def test_nested_numpy_pandas(snapshot):
-    """Nested NumPy/pandas values serialize via soft-auto plugins."""
+def test_nested_numpy_pandas(snapshot_numpy_pandas):
+    """Nested NumPy/pandas values serialize via opted-in plugins."""
     data = {
         "arr": np.array([1, 2], dtype=np.int64),
         "df": pd.DataFrame({"x": [1], "y": [2.5]}).astype(
@@ -210,7 +241,33 @@ def test_nested_numpy_pandas(snapshot):
             "scalar": np.int64(9),
         },
     }
-    assert data == snapshot
+    assert data == snapshot_numpy_pandas
+
+
+def test_auto_serializer_plugins_enable_optional_types(snapshot_auto):
+    """auto_serializer_plugins enables every optional plugin whose package is installed."""
+    data = {
+        "attrs": AttrsPoint(x=1, y=2),
+        "numpy": np.array([1, 2], dtype=np.int64),
+        "pandas": pd.Series([3], name="counts", dtype="int64"),
+        "pydantic": PydanticPoint(x=5, y=6),
+    }
+    assert data == snapshot_auto
+
+
+def test_default_serializer_leaves_optional_types_opt_in() -> None:
+    """Optional plugins stay off unless serializer_plugins or auto is enabled."""
+    assert AmberDataSerializer.auto_serializer_plugins is False
+    assert "ndarray(" not in AmberDataSerializer.serialize(
+        np.array([1, 2], dtype=np.int64)
+    )
+    assert "DataFrame(" not in AmberDataSerializer.serialize(pd.DataFrame({"a": [1]}))
+    assert AmberDataSerializer.serialize(PydanticPoint(x=1, y=2)) == (
+        "PydanticPoint(x=1, y=2)"
+    )
+    assert AmberDataSerializer.serialize(AttrsPoint(x=1, y=2)) == (
+        "AttrsPoint(x=1, y=2)"
+    )
 
 
 def test_optional_plugins_skip_missing_dependencies(
@@ -219,7 +276,9 @@ def test_optional_plugins_skip_missing_dependencies(
     real_import = optional_plugins.import_module
 
     def fake_import(name: str, package: str | None = None):
-        if name.endswith(("numpy_plugin", "pandas_plugin")):
+        if name.endswith(
+            ("numpy_plugin", "pandas_plugin", "attrs_plugin", "pydantic_plugin")
+        ):
             raise ImportError(f"{name} is unavailable")
         return real_import(name, package)
 
@@ -227,19 +286,17 @@ def test_optional_plugins_skip_missing_dependencies(
     monkeypatch.setattr(optional_plugins, "import_module", fake_import)
     try:
         assert optional_plugins.get_optional_amber_serializer_plugins() == ()
-        assert "ndarray" not in AmberDataSerializer.serialize(
-            np.array([1], dtype=np.int64)
-        )
+        assert "ndarray(" not in AutoSerializer.serialize(np.array([1], dtype=np.int64))
     finally:
         optional_plugins.get_optional_amber_serializer_plugins.cache_clear()
 
 
 def test_explicit_numpy_plugin_is_not_duplicated() -> None:
     # NumpyPlugin cannot serialize a dict, so plugin iteration continues
-    # onto the soft-auto NumpyPlugin and must skip the duplicate.
-    serialized = NumpySerializer.serialize({"n": 1})
+    # onto the auto-enabled NumpyPlugin and must skip the duplicate.
+    serialized = NumpyAutoSerializer.serialize({"n": 1})
     assert serialized.startswith("dict(")
-    assert NumpySerializer.serialize(np.array([1, 2], dtype=np.int64)).startswith(
+    assert NumpyAutoSerializer.serialize(np.array([1, 2], dtype=np.int64)).startswith(
         "ndarray("
     )
 

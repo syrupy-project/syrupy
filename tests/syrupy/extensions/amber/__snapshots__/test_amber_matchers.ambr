@@ -90,3 +90,68 @@
     'dir': '<tmp-path>/test_regex_matcher_str_value0',
   })
 # ---
+# name: test_round_floats_decimal_default_ndigits
+  Decimal('1.23457')
+# ---
+# name: test_round_floats_decimal_ndigits
+  Decimal('1.2346')
+# ---
+# name: test_round_floats_decimal_rel_abs
+  Decimal('1.3')
+# ---
+# name: test_round_floats_default_ndigits
+  1.23457
+# ---
+# name: test_round_floats_mixed_float_and_decimal
+  dict({
+    'd': Decimal('9.877'),
+    'f': 1.235,
+  })
+# ---
+# name: test_round_floats_ndigits
+  0.66667
+# ---
+# name: test_round_floats_nested_dict
+  dict({
+    'a': 1.2346,
+    'nested': dict({
+      'b': 0.6667,
+      'c': list([
+        9.8765,
+        0.3,
+      ]),
+    }),
+  })
+# ---
+# name: test_round_floats_numpy_and_pandas
+  ndarray(
+    dtype='float64',
+    shape=tuple(
+      2,
+    ),
+    data=list([
+      1.235,
+      0.667,
+    ]),
+  )
+# ---
+# name: test_round_floats_numpy_and_pandas.1
+  Series(
+    name=None,
+    index=list([
+      0,
+      1,
+    ]),
+    index_names=list([
+      None,
+    ]),
+    dtype='float64',
+    data=list([
+      1.235,
+      0.3,
+    ]),
+  )
+# ---
+# name: test_round_floats_rel_abs_grid
+  1.3
+# ---

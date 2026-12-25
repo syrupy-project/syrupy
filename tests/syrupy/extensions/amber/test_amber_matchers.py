@@ -1,8 +1,14 @@
 import datetime
 import uuid
+from decimal import Decimal
 
+import numpy as np
+import pandas as pd
 import pytest
 
+from syrupy.extensions.amber import AmberSnapshotExtension
+from syrupy.extensions.amber.numpy_plugin import NumpyPlugin
+from syrupy.extensions.amber.pandas_plugin import PandasPlugin
 from syrupy.extensions.amber.serializer import (
     AmberDataSerializer,
     Repr,
@@ -12,6 +18,7 @@ from syrupy.matchers import (
     compose_matchers,
     path_type,
     path_value,
+    round_floats,
 )
 
 
@@ -171,3 +178,137 @@ def test_multiple_matchers(snapshot):
             path_type(types=(datetime.datetime,), replacer=lambda *_: "MATCHER_2"),
         ),
     )
+
+
+def test_round_floats_ndigits(snapshot):
+    assert (2.0 / 3.0) == snapshot(matcher=round_floats(ndigits=5))
+
+
+def test_round_floats_default_ndigits(snapshot):
+    assert 1.23456789 == snapshot(matcher=round_floats())
+
+
+def test_round_floats_rel_abs_grid(snapshot):
+    # tol = max(0.1, 0.05 * 1.29) = 0.1 → snaps 1.29 to 1.3
+    assert 1.29 == snapshot(matcher=round_floats(rel=0.05, abs=0.1))
+
+
+def test_round_floats_nested_dict(snapshot):
+    assert {
+        "a": 1.23456789,
+        "nested": {"b": 2.0 / 3.0, "c": [9.87654321, 0.1 + 0.2]},
+    } == snapshot(matcher=round_floats(ndigits=4))
+
+
+def test_round_floats_nan_inf_unchanged():
+    matcher = round_floats(ndigits=2)
+    for value in (float("nan"), float("inf"), float("-inf")):
+        assert matcher(data=value, path=()) is value
+
+
+def test_round_floats_rejects_conflicting_args():
+    with pytest.raises(ValueError, match="ndigits together with rel or abs"):
+        round_floats(ndigits=2, rel=1e-3)
+    with pytest.raises(ValueError, match="ndigits together with rel or abs"):
+        round_floats(ndigits=2, abs=1e-3)
+    with pytest.raises(ValueError, match="ndigits together with rel or abs"):
+        round_floats(ndigits=2, rel=1e-3, abs=1e-3)
+
+
+def test_round_floats_rejects_negative_tolerances():
+    with pytest.raises(ValueError, match="rel must be >= 0"):
+        round_floats(rel=-1e-3)
+    with pytest.raises(ValueError, match="abs must be >= 0"):
+        round_floats(abs=-1e-3)
+
+
+def test_round_floats_leaves_non_floats():
+    matcher = round_floats(ndigits=2)
+    assert matcher(data=42, path=()) == 42
+    assert matcher(data="1.23", path=()) == "1.23"
+
+
+def test_round_floats_zero_tol_skips_rounding():
+    matcher = round_floats(rel=0.0, abs=0.0)
+    value = 1.23456789
+    assert matcher(data=value, path=()) == value
+
+
+def test_round_floats_rel_only_and_abs_only():
+    # Only rel is given, so abs is treated as 0. tol = 0.3 * 1.0 = 0.3 → 0.9
+    rel_matcher = round_floats(rel=0.3)
+    assert rel_matcher(data=1.0, path=()) == 0.9
+    assert rel_matcher(data=Decimal("1.0"), path=()) == Decimal("0.9")
+
+    abs_matcher = round_floats(abs=0.1)
+    assert abs_matcher(data=1.29, path=()) == 1.3
+    # Grid snapping must not leak binary artifacts into the serialized float.
+    assert abs_matcher(data=0.3, path=()) == 0.3
+    assert repr(abs_matcher(data=0.3, path=())) == "0.3"
+    assert abs_matcher(data=-1.29, path=()) == -1.3
+
+
+def test_round_floats_serialize_with_grid():
+    serialized = AmberDataSerializer.serialize(
+        {"x": 1.29, "y": float("nan")},
+        matcher=round_floats(rel=0.05, abs=0.1),
+    )
+    assert "1.3" in serialized
+    assert "nan" in serialized
+
+
+def test_round_floats_decimal_ndigits(snapshot):
+    assert Decimal("1.23456789") == snapshot(matcher=round_floats(ndigits=4))
+
+
+def test_round_floats_decimal_rel_abs(snapshot):
+    # tol = max(0.1, 0.05 * 1.29) = 0.1 → snaps 1.29 to 1.3
+    assert Decimal("1.29") == snapshot(matcher=round_floats(rel=0.05, abs=0.1))
+
+
+def test_round_floats_decimal_default_ndigits(snapshot):
+    assert Decimal("1.23456789") == snapshot(matcher=round_floats())
+
+
+def test_round_floats_decimal_nan_inf_unchanged():
+    matcher = round_floats(ndigits=2)
+    for value in (Decimal("NaN"), Decimal("Infinity"), Decimal("-Infinity")):
+        assert matcher(data=value, path=()) is value
+
+
+def test_round_floats_decimal_zero_tol_skips_rounding():
+    matcher = round_floats(rel=0.0, abs=0.0)
+    value = Decimal("1.23456789")
+    assert matcher(data=value, path=()) == value
+
+
+def test_round_floats_preserves_numeric_types():
+    matcher = round_floats(ndigits=2)
+    rounded_float = matcher(data=1.234, path=())
+    rounded_decimal = matcher(data=Decimal("1.234"), path=())
+    assert isinstance(rounded_float, float)
+    assert isinstance(rounded_decimal, Decimal)
+    assert rounded_float == 1.23
+    assert rounded_decimal == Decimal("1.23")
+
+
+def test_round_floats_mixed_float_and_decimal(snapshot):
+    assert {
+        "f": 1.23456789,
+        "d": Decimal("9.87654321"),
+    } == snapshot(matcher=round_floats(ndigits=3))
+
+
+class NumpyPandasSerializer(AmberDataSerializer):
+    serializer_plugins = [NumpyPlugin, PandasPlugin]
+
+
+class AmberNumpyPandasExtension(AmberSnapshotExtension):
+    serializer_class = NumpyPandasSerializer
+
+
+def test_round_floats_numpy_and_pandas(snapshot):
+    snapshot = snapshot.use_extension(AmberNumpyPandasExtension)
+    matcher = round_floats(ndigits=3)
+    assert np.array([1.23456789, 2.0 / 3.0]) == snapshot(matcher=matcher)
+    assert pd.Series([1.23456789, 0.1 + 0.2]) == snapshot(matcher=matcher)

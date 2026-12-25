@@ -9,11 +9,12 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from syrupy.extensions.amber.serializer import AmberDataSerializerPlugin
 
-# Plugins soft-auto-enabled when their hard imports succeed.
-# Do not add pydantic/attrs here — those remain opt-in so existing snapshots stay stable.
+# Optional plugins loaded when auto_serializer_plugins is True and imports succeed.
 _OPTIONAL_AMBER_SERIALIZER_PLUGIN_PATHS: tuple[str, ...] = (
     "syrupy.extensions.amber.numpy_plugin.NumpyPlugin",
     "syrupy.extensions.amber.pandas_plugin.PandasPlugin",
+    "syrupy.extensions.amber.attrs_plugin.AttrsPlugin",
+    "syrupy.extensions.amber.pydantic_plugin.PydanticPlugin",
 )
 
 

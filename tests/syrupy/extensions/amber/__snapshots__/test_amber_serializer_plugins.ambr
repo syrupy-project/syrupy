@@ -5,6 +5,41 @@
     y=2,
   )
 # ---
+# name: test_auto_serializer_plugins_enable_optional_types
+  dict({
+    'attrs': AttrsPoint(
+      x=1,
+      y=2,
+    ),
+    'numpy': ndarray(
+      dtype='int64',
+      shape=tuple(
+        2,
+      ),
+      data=list([
+        1,
+        2,
+      ]),
+    ),
+    'pandas': Series(
+      name='counts',
+      index=list([
+        0,
+      ]),
+      index_names=list([
+        None,
+      ]),
+      dtype='int64',
+      data=list([
+        3,
+      ]),
+    ),
+    'pydantic': PydanticPoint(
+      x=5,
+      y=6,
+    ),
+  })
+# ---
 # name: test_complex_pydantic_model
   ComplexModel(
     values=list([
@@ -114,7 +149,7 @@
     ]),
   )
 # ---
-# name: test_numpy_ndarray_auto
+# name: test_numpy_ndarray_plugin
   ndarray(
     dtype='int64',
     shape=tuple(
@@ -133,13 +168,13 @@
     ]),
   )
 # ---
-# name: test_numpy_scalar_auto
+# name: test_numpy_scalar_plugin
   float64(
     dtype='float64',
     item=1.5,
   )
 # ---
-# name: test_pandas_dataframe_auto
+# name: test_pandas_dataframe_plugin
   DataFrame(
     index=list([
       'y',
@@ -171,7 +206,7 @@
     ]),
   )
 # ---
-# name: test_pandas_series_auto
+# name: test_pandas_series_plugin
   Series(
     name='counts',
     index=list([
