@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798216496058,
+  "lastUpdate": 1798218434730,
   "repoUrl": "https://github.com/syrupy-project/syrupy",
   "entries": {
     "Benchmark": [
@@ -24275,6 +24275,58 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.06127867551864442",
             "extra": "mean: 624.425194600002 msec\nrounds: 5"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noahnu@gmail.com",
+            "name": "Noah Ulster",
+            "username": "noahnu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "ac89ef4492a68905d50a46a61205eb8df683cac2",
+          "message": "feat: add numpy/pandas Amber serializer plugins (#1352)\n\nSoft-auto-enable NumPy and pandas Amber plugins when installed so\nndarray/DataFrame/Series snapshot with the default extension. Defer\nequality to SnapshotAssertion so assert data == snapshot works.",
+          "timestamp": "2026-12-25T12:06:26-05:00",
+          "tree_id": "44d8cdd880687dde9853fb79e258be0d04d09973",
+          "url": "https://github.com/syrupy-project/syrupy/commit/ac89ef4492a68905d50a46a61205eb8df683cac2"
+        },
+        "date": 1798218433613,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_reads",
+            "value": 1.2900428770441725,
+            "unit": "iter/sec",
+            "range": "stddev: 0.11679185284779077",
+            "extra": "mean: 775.1680333999929 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_writes",
+            "value": 1.1707275317146,
+            "unit": "iter/sec",
+            "range": "stddev: 0.1214298743989674",
+            "extra": "mean: 854.1697131999967 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_partial_selection.py::test_partial_selection_teardown",
+            "value": 1.4290807954310434,
+            "unit": "iter/sec",
+            "range": "stddev: 0.3320560408506406",
+            "extra": "mean: 699.750499199996 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_standard.py::test_standard",
+            "value": 1.1891786756412317,
+            "unit": "iter/sec",
+            "range": "stddev: 0.13221270630484547",
+            "extra": "mean: 840.9165254000015 msec\nrounds: 5"
           }
         ]
       }
