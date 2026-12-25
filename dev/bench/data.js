@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798218434730,
+  "lastUpdate": 1798220190767,
   "repoUrl": "https://github.com/syrupy-project/syrupy",
   "entries": {
     "Benchmark": [
@@ -24327,6 +24327,58 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.13221270630484547",
             "extra": "mean: 840.9165254000015 msec\nrounds: 5"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noahnu@gmail.com",
+            "name": "Noah Ulster",
+            "username": "noahnu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "5dcf038e9be130ab5c59b4f2c52d9968d07b4c70",
+          "message": "feat: add round_floats matcher for stable float snapshots (#1349)\n\nSupports ndigits rounding or rel/abs grid snapping for float and Decimal\nvalues, with suite-wide with_defaults docs. Optional Amber serializer\nplugins stay opt-in by default, and an approximate comparator example\nshows how to keep a full-precision baseline.",
+          "timestamp": "2026-12-25T12:35:50-05:00",
+          "tree_id": "9eae888b4d77686bc413b0992cd92b4ba357677a",
+          "url": "https://github.com/syrupy-project/syrupy/commit/5dcf038e9be130ab5c59b4f2c52d9968d07b4c70"
+        },
+        "date": 1798220189814,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_reads",
+            "value": 1.68202352802131,
+            "unit": "iter/sec",
+            "range": "stddev: 0.09992922392533546",
+            "extra": "mean: 594.522004800001 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_writes",
+            "value": 1.3586590134230492,
+            "unit": "iter/sec",
+            "range": "stddev: 0.30592619725865583",
+            "extra": "mean: 736.0198476000008 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_partial_selection.py::test_partial_selection_teardown",
+            "value": 2.393621558844619,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0025405404751827638",
+            "extra": "mean: 417.77698579999907 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_standard.py::test_standard",
+            "value": 1.5326157684340618,
+            "unit": "iter/sec",
+            "range": "stddev: 0.12740231339750413",
+            "extra": "mean: 652.4792583999982 msec\nrounds: 5"
           }
         ]
       }
