@@ -58,6 +58,11 @@ class AssertionResult:
 
 @dataclass(eq=False, order=False, repr=False)
 class SnapshotAssertion:
+    # Opt out of NumPy ufuncs / pandas element-wise compare so
+    # ``assert ndarray_or_frame == snapshot`` defers to ``__eq__`` below.
+    __array_ufunc__ = None
+    __pandas_priority__ = 5000
+
     session: "SnapshotSession"
     extension_class: type["AbstractSyrupyExtension"]
     test_location: "PyTestLocation"

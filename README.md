@@ -442,8 +442,9 @@ Syrupy comes with a few built-in preset configurations for you to choose from. Y
 
 **Amber Extensions**
 
-- **`AmberSnapshotExtension`**: This is the default extension which generates `.ambr` files. Serialization of most data types are supported, including stdlib dataclasses. For attrs and Pydantic models, see the [serializer plugins example](https://github.com/syrupy-project/syrupy/blob/main/tests/syrupy/extensions/amber/test_amber_serializer_plugins.py).
+- **`AmberSnapshotExtension`**: This is the default extension which generates `.ambr` files. Serialization of most data types are supported, including stdlib dataclasses.
   - Line control characters are normalized when snapshots are generated i.e. `\r` and `\n` characters are all written as `\n`. This is to allow interoperability of snapshots between operating systems that use disparate line control characters.
+  - **Serializer plugins**: NumPy (`ndarray` / scalars) and pandas (`DataFrame` / `Series`) are soft-auto-enabled when those packages are installed — no fixture wiring needed for `assert pd.DataFrame(...) == snapshot`. attrs and Pydantic remain **opt-in** via `serializer_plugins` (see the [serializer plugins example](https://github.com/syrupy-project/syrupy/blob/main/tests/syrupy/extensions/amber/test_amber_serializer_plugins.py)). Floating-point noise can be stabilized with matchers, e.g. `path_type(types=(float,), replacer=lambda data, _: round(data, 5))`.
 - **`SingleFileAmberSnapshotExtension`**: A variant of the `AmberSnapshotExtension` which writes 1 snapshot per file.
 
 **Other Formats**
@@ -581,7 +582,7 @@ addopts = --snapshot-ignore-file-extensions dvc,tmp,zip
 - [Custom comparator](https://github.com/syrupy-project/syrupy/tree/main/tests/integration/test_custom_comparator.py)
 - [JPEG image extension](https://github.com/syrupy-project/syrupy/tree/main/tests/examples/test_custom_image_extension.py)
 - [Built-in image extensions](https://github.com/syrupy-project/syrupy/blob/main/tests/syrupy/extensions/image/test_image_svg.py)
-- [Amber Serializer Plugins](https://github.com/syrupy-project/syrupy/blob/main/tests/syrupy/extensions/amber/test_amber_serializer_plugins.py) -- e.g. serializing attrs and Pydantic (stdlib dataclasses are built-in)
+- [Amber Serializer Plugins](https://github.com/syrupy-project/syrupy/blob/main/tests/syrupy/extensions/amber/test_amber_serializer_plugins.py) -- NumPy/pandas soft-auto when installed; attrs and Pydantic are opt-in (stdlib dataclasses are built-in)
 
 ### Inline Snapshots
 
