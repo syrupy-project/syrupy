@@ -494,6 +494,15 @@
       "contributions": [
         "bug"
       ]
+    },
+    {
+      "login": "baimocn",
+      "name": "baimo",
+      "avatar_url": "https://avatars.githubusercontent.com/u/268815273?v=4",
+      "profile": "https://github.com/baimocn",
+      "contributions": [
+        "bug"
+      ]
     }
   ],
   "contributorsPerLine": 7,
