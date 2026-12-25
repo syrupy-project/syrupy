@@ -117,6 +117,33 @@ def test_set(snapshot_json, actual):
     assert snapshot_json == actual
 
 
+def test_sort_partial_order_is_deterministic():
+    # frozensets order by the subset relation, which is only a partial order:
+    # these three are pairwise incomparable (neither is a subset of another),
+    # so a plain sorted() leaves them in input order. sort() must normalize to
+    # a stable order regardless of input order, otherwise a set of frozensets
+    # serializes differently across runs (hash-seeded iteration).
+    a = frozenset({"a", "b"})
+    b = frozenset({"a", "c"})
+    c = frozenset({"a", "d"})
+    assert list(JSONSnapshotExtension.sort([a, b, c])) == list(
+        JSONSnapshotExtension.sort([c, b, a])
+    )
+
+
+def test_sort_mixed_types_with_equal_str_is_deterministic():
+    # 1 and "1" tie under the previous key=str fallback, leaving their order
+    # to hash-seeded set iteration.
+    assert list(JSONSnapshotExtension.sort([1, "1", 2, "2"])) == ["1", 1, "2", 2]
+    assert list(JSONSnapshotExtension.sort(["2", 2, "1", 1])) == ["1", 1, "2", 2]
+
+
+def test_sort_does_not_consume_iterators():
+    iterator = iter([1, 2])
+    assert list(JSONSnapshotExtension.sort([iterator, "a"])) == [iterator, "a"]
+    assert list(iterator) == [1, 2]
+
+
 @pytest.mark.parametrize(
     "actual",
     [

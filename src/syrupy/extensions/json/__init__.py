@@ -35,10 +35,105 @@ class JSONSnapshotExtension(SingleFileSnapshotExtension):
 
     @classmethod
     def sort(cls, iterable: Iterable[Any]) -> Iterable[Any]:
+        # Pre-sort by a deterministic form so a natural ordering that is only
+        # partial keeps a deterministic order for incomparable elements. E.g.
+        # frozensets order by the subset relation, so two distinct frozensets
+        # where neither is a subset of the other compare as neither < nor >;
+        # a plain sorted() would then leave them in hash-seeded set iteration
+        # order. Totally-ordered values keep their natural order, and values
+        # with no natural order (e.g. mixed int/str) keep the pre-sorted
+        # order instead of tying on str() as {1, "1"} previously did.
+        values = sorted(iterable, key=cls._sort_key)
         try:
-            return sorted(iterable)
+            return sorted(values)
         except TypeError:
-            return sorted(iterable, key=str)
+            return values
+
+    @classmethod
+    def _sort_key(
+        cls, value: Any, seen: frozenset[int] = frozenset()
+    ) -> tuple[str, str]:
+        # The str form preserves the ordering of the previous key=str
+        # fallback; the repr form breaks ties it left to input order.
+        return (
+            cls._sort_form(value, use_repr=False, seen=seen),
+            cls._sort_form(value, use_repr=True, seen=seen),
+        )
+
+    @classmethod
+    def _sort_form(
+        cls,
+        value: Any,
+        *,
+        use_repr: bool,
+        seen: frozenset[int] = frozenset(),
+    ) -> str:
+        """Deterministic str()/repr()-like form of ``value`` for sorting.
+
+        Unlike str()/repr(), container members are ordered deterministically
+        rather than by hash-seeded set/dict iteration order, and iterators
+        are described without being consumed.
+        """
+        if isinstance(value, Iterator):
+            return f"<{value.__class__.__qualname__}>"
+        if isinstance(value, (dict, set, frozenset, list, tuple)):
+            if id(value) in seen:
+                return "..."
+            seen = seen | {id(value)}
+
+            def form(item: Any) -> str:
+                # str() of a container reprs its members, so members always
+                # use the repr form regardless of the outer form.
+                return cls._sort_form(item, use_repr=True, seen=seen)
+
+            if isinstance(value, dict):
+                items = sorted(
+                    value.items(),
+                    key=lambda item: (
+                        cls._sort_key(item[0], seen),
+                        cls._sort_key(item[1], seen),
+                    ),
+                )
+                entries = ", ".join(
+                    f"{cls._sort_form(key, use_repr=True, seen=seen)}: {form(item)}"
+                    for key, item in items
+                )
+                return "{" + entries + "}"
+            if isinstance(value, (set, frozenset)):
+                entries = ", ".join(
+                    form(item)
+                    for item in sorted(
+                        value, key=lambda item: cls._sort_key(item, seen)
+                    )
+                )
+                if isinstance(value, frozenset):
+                    return f"frozenset({{{entries}}})" if entries else "frozenset()"
+                return "{" + entries + "}" if entries else "set()"
+            if cls.__is_namedtuple(value):
+                fields: tuple[str, ...] = getattr(value, "_fields", ())
+                entries = ", ".join(
+                    f"{field}={form(getattr(value, field))}" for field in fields
+                )
+                return f"{value.__class__.__name__}({entries})"
+            entries = ", ".join(form(item) for item in value)
+            if isinstance(value, list):
+                return f"[{entries}]"
+            if len(value) == 1:
+                entries += ","
+            return f"({entries})"
+        if isinstance(value, FunctionType):
+            return (
+                f"<{FunctionType.__name__} "
+                f"{value.__qualname__}{inspect.signature(value)!s}>"
+            )
+        if value.__class__.__repr__ is object.__repr__:
+            # The default repr embeds a memory address; _filter serializes
+            # such values by class name, so sort them the same way. A custom
+            # __str__ still distinguishes instances where one is defined.
+            if value.__class__.__str__ is not object.__str__:
+                return str(value)
+            return f"<class '{value.__class__.__name__}'>"
+        return repr(value) if use_repr else str(value)
 
     @classmethod
     def __is_namedtuple(cls, obj: Any) -> bool:
