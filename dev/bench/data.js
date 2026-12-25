@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798213703754,
+  "lastUpdate": 1798215718385,
   "repoUrl": "https://github.com/syrupy-project/syrupy",
   "entries": {
     "Benchmark": [
@@ -24119,6 +24119,58 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.37453055689574416",
             "extra": "mean: 665.3589214000021 msec\nrounds: 5"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noahnu@gmail.com",
+            "name": "Noah Ulster",
+            "username": "noahnu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "36ef4562a8c180c75754a209034553025b31adaf",
+          "message": "perf(json): speed up sorting and keep partial orders version-stable (#1367)\n\nHomogeneous strings and numbers take a natural sort. Other values pre-sort by a deterministic key, and the natural order is applied only when < is a total order so frozenset snapshots stay the same across Python versions.",
+          "timestamp": "2026-12-25T11:21:10-05:00",
+          "tree_id": "2b4e1b6c089621ccc38f9e648401e877a9689f94",
+          "url": "https://github.com/syrupy-project/syrupy/commit/36ef4562a8c180c75754a209034553025b31adaf"
+        },
+        "date": 1798215717452,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_reads",
+            "value": 1.3990341286625063,
+            "unit": "iter/sec",
+            "range": "stddev: 0.11111310642679909",
+            "extra": "mean: 714.7788459999987 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_writes",
+            "value": 1.3085535640082455,
+            "unit": "iter/sec",
+            "range": "stddev: 0.2189713026467681",
+            "extra": "mean: 764.2025726 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_partial_selection.py::test_partial_selection_teardown",
+            "value": 1.9911793605695525,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0027900181603033496",
+            "extra": "mean: 502.21492840000224 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_standard.py::test_standard",
+            "value": 1.212600230955283,
+            "unit": "iter/sec",
+            "range": "stddev: 0.3885114822993779",
+            "extra": "mean: 824.6740966000004 msec\nrounds: 5"
           }
         ]
       }
