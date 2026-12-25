@@ -113,6 +113,10 @@ class AmberDataSerializer:
     VERSION = "1"
 
     serializer_plugins: Iterable[type["AmberDataSerializerPlugin"]] | None = None
+    # When True, enable optional plugins whose packages are installed.
+    # Defaults to False so existing snapshots stay stable. A future major
+    # release may switch this default to True.
+    auto_serializer_plugins: bool = False
 
     _indent: str = "  "
     _max_depth: int = 99
@@ -389,11 +393,16 @@ class AmberDataSerializer:
     def _iter_serializer_plugins(
         cls,
     ) -> Iterable[type["AmberDataSerializerPlugin"]]:
-        """Yield explicit serializer plugins, then any soft-auto optional plugins."""
+        """Yield explicit serializer plugins, then optional plugins if auto is enabled."""
         seen: set[type[AmberDataSerializerPlugin]] = set()
+        optional_plugins = (
+            get_optional_amber_serializer_plugins()
+            if cls.auto_serializer_plugins
+            else ()
+        )
         for plugin in (
             *(cls.serializer_plugins or ()),
-            *get_optional_amber_serializer_plugins(),
+            *optional_plugins,
         ):
             if plugin in seen:
                 continue

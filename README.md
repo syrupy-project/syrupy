@@ -301,6 +301,50 @@ Only runs replacement for objects at a matching path where the value of the mapp
 
 > See `test_regex_matcher_str_value` for example usage.
 
+###### `round_floats(*, ndigits=None, rel=None, abs=None)`
+
+Rounds `float` and `decimal.Decimal` values before serialization so snapshots stay stable across platforms and minor numeric drift.
+Parameter names match `pytest.approx` (`rel` / `abs`). Values are quantized onto a grid, which is a separate operation from approximate equality.
+Two values that would both satisfy `pytest.approx` can still snapshot differently if they round to different grid points.
+NaN and infinity values are left unchanged. When no arguments are given, values are rounded to 5 decimal places.
+When only `rel` or only `abs` is given, the omitted tolerance is treated as `0`.
+Float inputs stay `float`; Decimal inputs stay `Decimal`. When the NumPy or pandas plugins are enabled, nested values are rounded after those plugins convert them to Python floats.
+
+| Argument  | Description                                                                                    |
+| --------- | ---------------------------------------------------------------------------------------------- |
+| `ndigits` | Passed to `round(data, ndigits)`. Cannot be combined with `rel` or `abs`.                      |
+| `rel`     | Relative tolerance used with `abs` to snap values onto a grid of `max(abs, rel * abs(data))`. |
+| `abs`     | Absolute tolerance used with `rel` to snap values onto a grid of `max(abs, rel * abs(data))`. |
+
+```py
+from decimal import Decimal
+
+from syrupy.matchers import round_floats
+
+
+def test_floats(snapshot):
+    assert {
+        "value": 1.23456789,
+        "precise": Decimal("1.23456789"),
+    } == snapshot(matcher=round_floats(rel=1e-3, abs=1e-3))
+```
+
+To keep a full-precision snapshot and accept later values within a tolerance, override snapshot equality. See the [approximate comparator example](https://github.com/syrupy-project/syrupy/blob/main/tests/examples/test_custom_approx_comparator.py).
+
+To apply float/Decimal rounding to all snapshot assertions in a module, combine with `with_defaults` in `conftest.py`:
+
+```py
+# conftest.py
+import pytest
+
+from syrupy.matchers import round_floats
+
+
+@pytest.fixture
+def snapshot(snapshot):
+    return snapshot.with_defaults(matcher=round_floats(rel=1e-3, abs=1e-3))
+```
+
 #### `exclude`
 
 This allows you to filter out object properties from the serialized snapshot.
@@ -444,7 +488,7 @@ Syrupy comes with a few built-in preset configurations for you to choose from. Y
 
 - **`AmberSnapshotExtension`**: This is the default extension which generates `.ambr` files. Serialization of most data types are supported, including stdlib dataclasses.
   - Line control characters are normalized when snapshots are generated i.e. `\r` and `\n` characters are all written as `\n`. This is to allow interoperability of snapshots between operating systems that use disparate line control characters.
-  - **Serializer plugins**: NumPy (`ndarray` / scalars) and pandas (`DataFrame` / `Series`) are soft-auto-enabled when those packages are installed — no fixture wiring needed for `assert pd.DataFrame(...) == snapshot`. attrs and Pydantic remain **opt-in** via `serializer_plugins` (see the [serializer plugins example](https://github.com/syrupy-project/syrupy/blob/main/tests/syrupy/extensions/amber/test_amber_serializer_plugins.py)). Floating-point noise can be stabilized with matchers, e.g. `path_type(types=(float,), replacer=lambda data, _: round(data, 5))`.
+  - **Serializer plugins**: NumPy, pandas, attrs, and Pydantic are **opt-in**. Enable specific plugins with `serializer_plugins`, or set `AmberDataSerializer.auto_serializer_plugins = True` to enable every optional plugin whose package is installed. A future major release may change `auto_serializer_plugins` to default to `True`. See [Serializer plugins](#serializer-plugins). Floating-point noise can be stabilized with [`round_floats`](#round_floats-ndigitsnone-relnone-absnone).
 - **`SingleFileAmberSnapshotExtension`**: A variant of the `AmberSnapshotExtension` which writes 1 snapshot per file.
 
 **Other Formats**
@@ -453,6 +497,39 @@ Syrupy comes with a few built-in preset configurations for you to choose from. Y
 - **`PNGImageSnapshotExtension`**: An extension of single file, this should be used to produce `.png` files from a byte string.
 - **`SVGImageSnapshotExtension`**: Another extension of single file. This produces `.svg` files from an svg string.
 - **`JSONSnapshotExtension`**: Another extension of single file. This produces `.json` files from dictionaries and lists.
+
+#### Serializer plugins
+
+stdlib dataclasses are serialized by default. NumPy (`ndarray` / scalars), pandas (`DataFrame` / `Series`), attrs, and Pydantic (`BaseModel`) stay opt-in so existing snapshots keep their current form.
+
+Enable specific plugins in `conftest.py`:
+
+```py
+# conftest.py
+from syrupy.extensions.amber.numpy_plugin import NumpyPlugin
+from syrupy.extensions.amber.pandas_plugin import PandasPlugin
+from syrupy.extensions.amber.pydantic_plugin import PydanticPlugin
+from syrupy.extensions.amber.serializer import AmberDataSerializer
+
+AmberDataSerializer.serializer_plugins = [
+    NumpyPlugin,
+    PandasPlugin,
+    PydanticPlugin,
+]
+```
+
+To enable every optional plugin whose package is installed:
+
+```py
+# conftest.py
+from syrupy.extensions.amber.serializer import AmberDataSerializer
+
+AmberDataSerializer.auto_serializer_plugins = True
+```
+
+`auto_serializer_plugins` defaults to `False`. A future major release may change that default to `True`. Explicit `serializer_plugins` are still applied first when auto is enabled.
+
+See the [serializer plugins example](https://github.com/syrupy-project/syrupy/blob/main/tests/syrupy/extensions/amber/test_amber_serializer_plugins.py).
 
 #### `name`
 
@@ -580,9 +657,10 @@ addopts = --snapshot-ignore-file-extensions dvc,tmp,zip
 - [Custom snapshot name](https://github.com/syrupy-project/syrupy/tree/main/tests/examples/test_custom_snapshot_name.py)
 - [Custom object snapshots](https://github.com/syrupy-project/syrupy/tree/main/tests/examples/test_custom_object_repr.py)
 - [Custom comparator](https://github.com/syrupy-project/syrupy/tree/main/tests/integration/test_custom_comparator.py)
+- [Approximate comparator](https://github.com/syrupy-project/syrupy/blob/main/tests/examples/test_custom_approx_comparator.py)
 - [JPEG image extension](https://github.com/syrupy-project/syrupy/tree/main/tests/examples/test_custom_image_extension.py)
 - [Built-in image extensions](https://github.com/syrupy-project/syrupy/blob/main/tests/syrupy/extensions/image/test_image_svg.py)
-- [Amber Serializer Plugins](https://github.com/syrupy-project/syrupy/blob/main/tests/syrupy/extensions/amber/test_amber_serializer_plugins.py) -- NumPy/pandas soft-auto when installed; attrs and Pydantic are opt-in (stdlib dataclasses are built-in)
+- [Amber Serializer Plugins](https://github.com/syrupy-project/syrupy/blob/main/tests/syrupy/extensions/amber/test_amber_serializer_plugins.py) -- NumPy, pandas, attrs, and Pydantic are opt-in; `auto_serializer_plugins` enables every installed optional plugin (stdlib dataclasses are built-in)
 
 ### Inline Snapshots
 
