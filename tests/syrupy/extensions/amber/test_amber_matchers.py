@@ -222,6 +222,17 @@ def test_round_floats_rejects_negative_tolerances():
         round_floats(abs=-1e-3)
 
 
+@pytest.mark.parametrize("tolerance", [float("inf"), float("-inf"), float("nan")])
+def test_round_floats_rejects_non_finite_tolerances(tolerance):
+    # A non-finite grid increment cannot snap values: inf/nan abs raised a
+    # decimal.InvalidOperation (or a cryptic ValueError) from inside the
+    # matcher, and nan rel silently left values unrounded.
+    with pytest.raises(ValueError, match="rel must be finite"):
+        round_floats(rel=tolerance)
+    with pytest.raises(ValueError, match="abs must be finite"):
+        round_floats(abs=tolerance)
+
+
 def test_round_floats_leaves_non_floats():
     matcher = round_floats(ndigits=2)
     assert matcher(data=42, path=()) == 42
