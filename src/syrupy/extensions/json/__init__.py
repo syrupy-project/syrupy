@@ -35,19 +35,49 @@ class JSONSnapshotExtension(SingleFileSnapshotExtension):
 
     @classmethod
     def sort(cls, iterable: Iterable[Any]) -> Iterable[Any]:
+        # Homogeneous strings or numbers already have a total order, which is
+        # the common path for dict keys, namedtuple fields, and ordinary sets.
+        values = list(iterable)
+        if cls.__has_natural_total_order(values):
+            return sorted(values)
+
         # Pre-sort by a deterministic form so a natural ordering that is only
         # partial keeps a deterministic order for incomparable elements. E.g.
         # frozensets order by the subset relation, so two distinct frozensets
         # where neither is a subset of the other compare as neither < nor >;
         # a plain sorted() would then leave them in hash-seeded set iteration
-        # order. Totally-ordered values keep their natural order, and values
-        # with no natural order (e.g. mixed int/str) keep the pre-sorted
-        # order instead of tying on str() as {1, "1"} previously did.
-        values = sorted(iterable, key=cls._sort_key)
-        try:
+        # order. Apply the natural order only when < is a total order:
+        # sorted() is otherwise version-dependent. Values with no natural
+        # order (e.g. mixed int/str) keep the pre-sorted order instead of
+        # tying on str() as {1, "1"} previously did.
+        values.sort(key=cls._sort_key)
+        if cls.__lt_defines_total_order(values):
             return sorted(values)
-        except TypeError:
-            return values
+        return values
+
+    @staticmethod
+    def __has_natural_total_order(values: list[Any]) -> bool:
+        if not values:
+            return True
+        first = values[0]
+        if isinstance(first, str):
+            return all(isinstance(value, str) for value in values)
+        if isinstance(first, (int, float)):
+            return all(isinstance(value, (int, float)) for value in values)
+        return False
+
+    @staticmethod
+    def __lt_defines_total_order(values: list[Any]) -> bool:
+        for index, left in enumerate(values):
+            for right in values[index + 1 :]:
+                try:
+                    less = left < right
+                    greater = right < left
+                except TypeError:
+                    return False
+                if not less and not greater and left != right:
+                    return False
+        return True
 
     @classmethod
     def _sort_key(
@@ -55,10 +85,32 @@ class JSONSnapshotExtension(SingleFileSnapshotExtension):
     ) -> tuple[str, str]:
         # The str form preserves the ordering of the previous key=str
         # fallback; the repr form breaks ties it left to input order.
-        return (
-            cls._sort_form(value, use_repr=False, seen=seen),
-            cls._sort_form(value, use_repr=True, seen=seen),
-        )
+        repr_form = cls._sort_form(value, use_repr=True, seen=seen)
+        if cls.__sort_str_matches_repr(value):
+            return (repr_form, repr_form)
+        return (cls._sort_form(value, use_repr=False, seen=seen), repr_form)
+
+    @staticmethod
+    def __sort_str_matches_repr(value: Any) -> bool:
+        # These forms are identical for str() and repr(), so the slow path
+        # only needs to render them once.
+        if value is None or isinstance(
+            value,
+            (
+                int,
+                float,
+                bytes,
+                tuple,
+                frozenset,
+                set,
+                list,
+                dict,
+                Iterator,
+                FunctionType,
+            ),
+        ):
+            return True
+        return value.__class__.__repr__ is object.__repr__
 
     @classmethod
     def _sort_form(

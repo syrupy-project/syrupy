@@ -3,6 +3,7 @@ from collections import (
     OrderedDict,
     namedtuple,
 )
+from typing import Any
 
 import pytest
 
@@ -142,6 +143,162 @@ def test_sort_does_not_consume_iterators():
     iterator = iter([1, 2])
     assert list(JSONSnapshotExtension.sort([iterator, "a"])) == [iterator, "a"]
     assert list(iterator) == [1, 2]
+
+
+def test_sort_homogeneous_scalars_keep_natural_order():
+    assert list(JSONSnapshotExtension.sort([2, 10, 1])) == [1, 2, 10]
+    assert list(JSONSnapshotExtension.sort(["b", "a", "c"])) == ["a", "b", "c"]
+    assert list(JSONSnapshotExtension.sort([2.5, 1.0, 1.5])) == [1.0, 1.5, 2.5]
+    assert list(JSONSnapshotExtension.sort([True, False])) == [False, True]
+    assert list(JSONSnapshotExtension.sort([])) == []
+
+
+def test_serialize_partial_order_frozensets_have_stable_order():
+    ext = JSONSnapshotExtension()
+    value = {
+        frozenset({"alpha"}),
+        frozenset({"beta"}),
+        frozenset({"gamma"}),
+        frozenset({"delta"}),
+    }
+    assert json.loads(ext.serialize(value)) == [
+        ["alpha"],
+        ["beta"],
+        ["delta"],
+        ["gamma"],
+    ]
+
+
+def test_serialize_mixed_subset_frozensets_have_stable_order():
+    ext = JSONSnapshotExtension()
+    value = {
+        frozenset({"a"}),
+        frozenset({"a", "b"}),
+        frozenset({"c"}),
+        frozenset({"c", "d"}),
+        frozenset({"e"}),
+    }
+    # Keep the deterministic pre-sort order. Applying sorted() here is
+    # version-dependent because subset comparison is only a partial order.
+    assert json.loads(ext.serialize(value)) == [
+        ["a", "b"],
+        ["a"],
+        ["c", "d"],
+        ["c"],
+        ["e"],
+    ]
+    items = list(value)
+    assert list(JSONSnapshotExtension.sort(items)) == list(
+        JSONSnapshotExtension.sort(items[::-1])
+    )
+
+
+def test_serialize_mixed_int_str_set_order():
+    ext = JSONSnapshotExtension()
+    assert json.loads(ext.serialize({1, "1", 2, "2"})) == ["1", 1, "2", 2]
+    assert json.loads(ext.serialize({None, "None"})) == ["None", None]
+    assert json.loads(ext.serialize({True, "True"})) == ["True", True]
+    assert json.loads(ext.serialize({1.5, "1.5"})) == ["1.5", 1.5]
+
+
+def test_serialize_nested_frozenset_tuple_set_order():
+    ext = JSONSnapshotExtension()
+    value = {(frozenset({"b", "a"}), 1), (frozenset({"c"}), 2)}
+    assert json.loads(ext.serialize(value)) == [[["a", "b"], 1], [["c"], 2]]
+
+
+def test_serialize_homogeneous_sets_and_dict_keys_keep_natural_order():
+    ext = JSONSnapshotExtension()
+    assert json.loads(ext.serialize({2, 10, 1})) == [1, 2, 10]
+    assert json.loads(ext.serialize({"b", "a", "c"})) == ["a", "b", "c"]
+    assert json.loads(ext.serialize({"b": 1, "a": 2, "c": 3})) == {
+        "a": 2,
+        "b": 1,
+        "c": 3,
+    }
+    assert list(json.loads(ext.serialize({"b": 1, "a": 2, "c": 3}))) == ["a", "b", "c"]
+    assert json.loads(ext.serialize(ExampleTuple(a=1, b=2, c=3, d=4))) == {
+        "a": 1,
+        "b": 2,
+        "c": 3,
+        "d": 4,
+    }
+
+
+def test_serialize_fast_path_and_partial_order_in_same_payload():
+    ext = JSONSnapshotExtension()
+    value = {
+        "items": {2, 10, 1},
+        "groups": {frozenset({"b"}), frozenset({"a"})},
+        "mixed": {1, "1"},
+    }
+    assert json.loads(ext.serialize(value)) == {
+        "groups": [["a"], ["b"]],
+        "items": [1, 2, 10],
+        "mixed": ["1", 1],
+    }
+
+
+def test_serialize_mixed_set_sorts_iterators_without_consuming_them_first():
+    ext = JSONSnapshotExtension()
+    iterator = iter([1, 2])
+    assert list(JSONSnapshotExtension.sort([iterator, "a"])) == [iterator, "a"]
+    assert list(iterator) == [1, 2]
+
+    iterator = iter([1, 2])
+    assert json.loads(ext.serialize({iterator, "a"})) == [[1, 2], "a"]
+
+
+def test_sort_covers_remaining_container_and_object_forms():
+    def fn(a, b=1):
+        return a
+
+    class Default:
+        pass
+
+    class DefaultStr:
+        def __str__(self):
+            return "default-str"
+
+    class WithStr:
+        def __str__(self):
+            return "custom-str"
+
+        def __repr__(self):
+            return "WithStr()"
+
+    class WithRepr:
+        def __repr__(self):
+            return "WithRepr()"
+
+    singleton = (1,)
+    nested = (frozenset({"b", "a"}),)
+    cyclic: list[Any] = []
+    cyclic.append(cyclic)
+    default = Default()
+    default_str = DefaultStr()
+    with_repr = WithRepr()
+    with_str = WithStr()
+
+    assert list(JSONSnapshotExtension.sort([singleton, "x"])) == [singleton, "x"]
+    assert list(JSONSnapshotExtension.sort([nested, "x"])) == [nested, "x"]
+    assert list(JSONSnapshotExtension.sort([fn, "a"])) == [fn, "a"]
+    assert list(JSONSnapshotExtension.sort([with_repr, "a"])) == [with_repr, "a"]
+    assert list(JSONSnapshotExtension.sort([with_str, "a"])) == ["a", with_str]
+    assert list(JSONSnapshotExtension.sort([default, "a"])) == [default, "a"]
+    assert list(JSONSnapshotExtension.sort([default_str, "a"])) == ["a", default_str]
+    assert list(JSONSnapshotExtension.sort([(1,), (1, 2), (2,)])) == [
+        (1,),
+        (1, 2),
+        (2,),
+    ]
+    assert list(JSONSnapshotExtension.sort([{"b": 1, "a": 2}, [2, 1], "x"])) == [
+        [2, 1],
+        "x",
+        {"b": 1, "a": 2},
+    ]
+    assert list(JSONSnapshotExtension.sort([{2, 1}, "x"])) == ["x", {1, 2}]
+    assert list(JSONSnapshotExtension.sort([cyclic, "a"])) == [cyclic, "a"]
 
 
 @pytest.mark.parametrize(
