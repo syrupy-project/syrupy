@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797952330352,
+  "lastUpdate": 1798213703754,
   "repoUrl": "https://github.com/syrupy-project/syrupy",
   "entries": {
     "Benchmark": [
@@ -24067,6 +24067,58 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.28685639718228434",
             "extra": "mean: 811.7713419999973 msec\nrounds: 5"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "2630647415@qq.com",
+            "name": "baimo",
+            "username": "baimocn"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "e28ffd10278276fe5a6c6ce3686f763f974200d1",
+          "message": "fix(json): make set serialization deterministic for partial-order elements (#1360)\n\nJSONSnapshotExtension.sort() only fell back to key=str on TypeError, so\npairwise-incomparable frozensets (subset relation is a partial order)\nkept hash-seeded set iteration order, and mixed values tying under\nstr() such as {1, \"1\"} did the same in the fallback. Pre-sort by a\ndeterministic str/repr-like form, then apply the natural ordering,\nmirroring the Amber fix in #1159. Iterators are described without\nbeing consumed.\n\nBREAKING CHANGE: JSON snapshots may need to be regenerated.",
+          "timestamp": "2026-12-25T10:47:40-05:00",
+          "tree_id": "5262e4467a899143d834cc39fd05ca589b150894",
+          "url": "https://github.com/syrupy-project/syrupy/commit/e28ffd10278276fe5a6c6ce3686f763f974200d1"
+        },
+        "date": 1798213702730,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_reads",
+            "value": 1.7595690174711587,
+            "unit": "iter/sec",
+            "range": "stddev: 0.10761650168102234",
+            "extra": "mean: 568.3209865999992 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_writes",
+            "value": 1.649558716567902,
+            "unit": "iter/sec",
+            "range": "stddev: 0.19474679783163007",
+            "extra": "mean: 606.2227369999995 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_partial_selection.py::test_partial_selection_teardown",
+            "value": 2.541086698694706,
+            "unit": "iter/sec",
+            "range": "stddev: 0.035982781651446624",
+            "extra": "mean: 393.5324207999969 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_standard.py::test_standard",
+            "value": 1.5029482101117233,
+            "unit": "iter/sec",
+            "range": "stddev: 0.37453055689574416",
+            "extra": "mean: 665.3589214000021 msec\nrounds: 5"
           }
         ]
       }
