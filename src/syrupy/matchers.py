@@ -2,7 +2,7 @@ import builtins
 import math
 import re
 from collections.abc import Callable
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation, localcontext
 from gettext import gettext
 from typing import (
     TYPE_CHECKING,
@@ -197,7 +197,7 @@ def _round_float_or_decimal(
 
     if digits is not None:
         if isinstance(data, Decimal):
-            return round(data, digits)
+            return _round_decimal(data, digits)
         return round(data, digits)
 
     if isinstance(data, Decimal):
@@ -215,6 +215,19 @@ def _round_float_or_decimal(
     # Snap in Decimal space so binary artifacts such as
     # ``round(0.3 / 0.1) * 0.1 == 0.30000000000000004`` do not leak into snapshots.
     return float(_snap_decimal(Decimal(str(data)), Decimal(str(tol_float))))
+
+
+def _round_decimal(data: Decimal, ndigits: int) -> Decimal:
+    try:
+        return round(data, ndigits)
+    except InvalidOperation:
+        # The rounded value needs more digits than the context precision (28 by
+        # default). Without extra decimal places there is nothing to round off.
+        exponent = data.as_tuple().exponent
+        if isinstance(exponent, int) and -exponent <= ndigits:
+            return data
+        with localcontext(prec=data.adjusted() + ndigits + 2):
+            return round(data, ndigits)
 
 
 def _snap_decimal(data: Decimal, increment: Decimal) -> Decimal:
