@@ -643,6 +643,7 @@ def test_matches_generated_string_value(snapshot_json, tmp_file):
         mapping={"file_path": r"\w+://(.*/)+dir/filename.txt"},
         replacer=lambda _, match: match[0].replace(match[1], "<tmp-file-path>/"),
         types=(str,),
+        regex=True,
     )
 
     assert snapshot_json(matcher=matcher) == tmp_file

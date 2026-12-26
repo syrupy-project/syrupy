@@ -101,11 +101,13 @@ def path_value(
     value_patterns = {(k if regex else re.escape(k)): v for k, v in mapping.items()}
     kwargs["mapping"] = dict.fromkeys(mapping, types)
     kwargs["replacer"] = lambda data, path_matches: (
-        replacer(
-            data,
-            _path_match(str(data), value_patterns[path_matches.re.pattern], regex),
-        )
+        replacer(data, value_match)
         if path_matches.re.pattern in value_patterns
+        and (
+            value_match := _path_match(
+                str(data), value_patterns[path_matches.re.pattern], regex
+            )
+        )
         else data
     )
     return path_type(**kwargs)

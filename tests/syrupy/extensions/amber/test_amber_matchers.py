@@ -159,6 +159,22 @@ def test_path_value_replaces_nested_value_in_literal_mode():
     assert "abc12345" not in serialized
 
 
+def test_path_value_only_calls_replacer_when_value_matches():
+    matcher = path_value(
+        mapping={"file_path": r"\w+://(.*/)+dir/filename.txt"},
+        replacer=lambda _, match: match[0].replace(match[1], "<tmp-file-path>/"),
+        types=(str,),
+        regex=True,
+    )
+    path = (("file_path", str),)
+
+    assert (
+        matcher(data="scheme://tmp/123/dir/filename.txt", path=path)
+        == "scheme://<tmp-file-path>/dir/filename.txt"
+    )
+    assert matcher(data="other.txt", path=path) == "other.txt"
+
+
 def test_compose_matchers_continues_after_strict_path_type_mismatch():
     matcher = compose_matchers(
         path_type({"id": (str,)}, strict=True),
