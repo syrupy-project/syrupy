@@ -312,3 +312,20 @@ def test_round_floats_numpy_and_pandas(snapshot):
     matcher = round_floats(ndigits=3)
     assert np.array([1.23456789, 2.0 / 3.0]) == snapshot(matcher=matcher)
     assert pd.Series([1.23456789, 0.1 + 0.2]) == snapshot(matcher=matcher)
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [
+        # 24 integer digits + 5 decimal places exceed the default precision of 28.
+        ("123456789012345678901234.1234567", "123456789012345678901234.12346"),
+        ("-123456789012345678901234.1234567", "-123456789012345678901234.12346"),
+        ("999999999999999999999999.9999999", "1000000000000000000000000.00000"),
+        # No more than 5 decimal places: returned as is.
+        ("123456789012345678901234567.25", "123456789012345678901234567.25"),
+        ("1E+40", "1E+40"),
+    ],
+)
+def test_round_floats_decimal_beyond_context_precision(value, expected):
+    result = round_floats()(data=Decimal(value), path=())
+    assert str(result) == expected
