@@ -5,6 +5,7 @@ from collections import OrderedDict
 from collections.abc import Iterable, Iterator
 from types import (
     FunctionType,
+    MappingProxyType,
 )
 from typing import (
     TYPE_CHECKING,
@@ -227,7 +228,7 @@ class JSONSnapshotExtension(SingleFileSnapshotExtension):
             return data
 
         filtered_dct: dict[Any, Any]
-        if isinstance(data, (dict,)):
+        if isinstance(data, (dict, MappingProxyType)):
             filtered_dct = OrderedDict()
             keys = (
                 cls.sort(data.keys())
