@@ -1220,7 +1220,7 @@ wheels = [
 
 [[package]]
 name = "syrupy"
-version = "7.0.4"
+version = "8.0.0"
 source = { editable = "." }
 default-groups = ["dev", "test"]
 dependencies = [
