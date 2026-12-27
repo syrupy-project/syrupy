@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798402776575,
+  "lastUpdate": 1798403074627,
   "repoUrl": "https://github.com/syrupy-project/syrupy",
   "entries": {
     "Benchmark": [
@@ -24535,6 +24535,58 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.08712093910083954",
             "extra": "mean: 624.7445167999999 msec\nrounds: 5"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "2630647415@qq.com",
+            "name": "baimo",
+            "username": "baimocn"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "4a9d67fb288b697320e605d5bc8562d913bd3484",
+          "message": "fix(matchers): reject non-finite rel/abs in round_floats (#1370)\n\nAn infinite or NaN grid increment cannot snap values: abs=inf/nan\nraised decimal.InvalidOperation (or a cryptic ValueError) from inside\nthe matcher on the first float, and rel=nan silently left values\nunrounded. Validate finiteness at factory time, next to the existing\nnegative-tolerance checks, so misuse fails fast with a clear message.\n\nSigned-off-by: baimocn <268815273+baimocn@users.noreply.github.com>\nCo-authored-by: baimocn <268815273+baimocn@users.noreply.github.com>",
+          "timestamp": "2026-12-27T15:23:57-05:00",
+          "tree_id": "ec06855f82ffc7224784cbe4ebbdd11c3a3bc4f5",
+          "url": "https://github.com/syrupy-project/syrupy/commit/4a9d67fb288b697320e605d5bc8562d913bd3484"
+        },
+        "date": 1798403074008,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_reads",
+            "value": 1.5250242434400234,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0623223558806074",
+            "extra": "mean: 655.7272806000008 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_writes",
+            "value": 1.3524248414934477,
+            "unit": "iter/sec",
+            "range": "stddev: 0.1710984753239478",
+            "extra": "mean: 739.4126234000005 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_partial_selection.py::test_partial_selection_teardown",
+            "value": 2.673256341925346,
+            "unit": "iter/sec",
+            "range": "stddev: 0.004036379869914103",
+            "extra": "mean: 374.07561119999997 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_standard.py::test_standard",
+            "value": 1.439902707962677,
+            "unit": "iter/sec",
+            "range": "stddev: 0.07833703746061245",
+            "extra": "mean: 694.4913669999992 msec\nrounds: 5"
           }
         ]
       }
