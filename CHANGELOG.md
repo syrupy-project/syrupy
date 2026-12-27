@@ -4,6 +4,57 @@ All notable changes to this project will be documented in this file.
 
 <!-- MARKER -->
 
+## [v8.0.1](https://github.com/syrupy-project/syrupy/releases/tag/v8.0.1) (2026-12-27)
+
+## What's Changed
+* fix: apply JSON exclude/include filters to namedtuple fields and list items by @EnesSoydan in https://github.com/syrupy-project/syrupy/pull/1315
+* docs: add EnesSoydan as a contributor for bug by @allcontributors[bot] in https://github.com/syrupy-project/syrupy/pull/1336
+* chore(deps): update dependency hypothesis to v6.170.28 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1338
+* chore(deps): update dependency hypothesis to v6.170.29 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1341
+* chore(deps): update dependency hypothesis to v6.170.32 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1343
+* chore(deps): update dependency hypothesis to v6.170.33 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1344
+* chore(deps): update dependency hypothesis to v6.170.35 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1345
+* chore(deps): update dependency hypothesis to v6.170.40 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1346
+* chore(deps): update dependency ruff to v0.17.7 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1347
+* fix: serialize amber generators from materialized entries (#1340) by @agustin18 in https://github.com/syrupy-project/syrupy/pull/1342
+* refactor: resolve amber iterable entries through the getter by @noahnu in https://github.com/syrupy-project/syrupy/pull/1348
+* chore(deps): update python docker tag to v3.15.3 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1354
+* chore(deps): update dependency hypothesis to v6.173.0 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1353
+* chore(deps): update dependency pytest-xdist to v3.9.0 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1355
+* chore(deps): update dependency hypothesis to v6.173.2 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1356
+* fix: serialize every iterator, not only generators by @Mohith-Kumar28 in https://github.com/syrupy-project/syrupy/pull/1357
+* docs: add Mohith-Kumar28 as a contributor for bug by @allcontributors[bot] in https://github.com/syrupy-project/syrupy/pull/1359
+* chore(deps): update dependency hypothesis to v6.173.3 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1358
+* chore(deps): update dependency mypy to v2.5.0 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1362
+* chore(deps): update dependency hypothesis to v6.177.1 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1361
+* chore(deps): update dependency ruff to v0.17.8 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1364
+* chore(deps): update actions/upload-pages-artifact action to v5.0.1 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1363
+* chore(deps): update dependency debugpy to v1.8.23 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1365
+* fix(json): make set serialization deterministic for partial-order elements by @baimocn in https://github.com/syrupy-project/syrupy/pull/1360
+* docs: add baimocn as a contributor for bug by @allcontributors[bot] in https://github.com/syrupy-project/syrupy/pull/1368
+* perf(json): skip deterministic sort keys for homogeneous scalars by @noahnu in https://github.com/syrupy-project/syrupy/pull/1367
+* chore(deps): update dependency hypothesis to v6.177.3 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1366
+* test: raise coverage of remaining error and platform paths by @noahnu in https://github.com/syrupy-project/syrupy/pull/1369
+* feat: numpy/pandas Amber serializer plugins by @noahnu in https://github.com/syrupy-project/syrupy/pull/1352
+* feat: add round_floats matcher for stable float snapshots by @noahnu in https://github.com/syrupy-project/syrupy/pull/1349
+* chore(deps): update codecov/codecov-action action to v7.2.0 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1373
+* fix(json): serialize mappingproxy as a JSON object by @eduardo-afonsojr in https://github.com/syrupy-project/syrupy/pull/1372
+* docs: add eduardo-afonsojr as a contributor for bug by @allcontributors[bot] in https://github.com/syrupy-project/syrupy/pull/1375
+* chore(deps): update dependency hypothesis to v6.178.0 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1374
+* fix(matchers): reject non-finite rel/abs in round_floats by @baimocn in https://github.com/syrupy-project/syrupy/pull/1370
+* fix(matchers): keep Decimal rounding and grid snapping precise by @noahnu in https://github.com/syrupy-project/syrupy/pull/1376
+* fix(matchers): round Decimals beyond the context precision in round_floats by @eduardo-afonsojr in https://github.com/syrupy-project/syrupy/pull/1371
+* feat: stable pathlib Path serialization in Amber and JSON by @noahnu in https://github.com/syrupy-project/syrupy/pull/1350
+* feat: add optional visual PNG snapshot extension by @noahnu in https://github.com/syrupy-project/syrupy/pull/1351
+
+## New Contributors
+* @EnesSoydan made their first contribution in https://github.com/syrupy-project/syrupy/pull/1315
+* @Mohith-Kumar28 made their first contribution in https://github.com/syrupy-project/syrupy/pull/1357
+* @baimocn made their first contribution in https://github.com/syrupy-project/syrupy/pull/1360
+* @eduardo-afonsojr made their first contribution in https://github.com/syrupy-project/syrupy/pull/1372
+
+**Full Changelog**: https://github.com/syrupy-project/syrupy/compare/v7.0.4...v8.0.1
+
 ## [v8.0.0](https://github.com/syrupy-project/syrupy/releases/tag/v8.0.0) (2026-12-27)
 
 ## What's Changed
