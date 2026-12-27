@@ -2,7 +2,7 @@ import builtins
 import math
 import re
 from collections.abc import Callable
-from decimal import Decimal
+from decimal import Decimal, getcontext, localcontext
 from gettext import gettext
 from typing import (
     TYPE_CHECKING,
@@ -201,17 +201,11 @@ def _round_float_or_decimal(
 
     if digits is not None:
         if isinstance(data, Decimal):
-            return round(data, digits)
+            return _round_decimal(data, digits)
         return round(data, digits)
 
     if isinstance(data, Decimal):
-        tol_dec = max(
-            Decimal(str(abs_tol or 0)),
-            Decimal(str(rel or 0)) * builtins.abs(data),
-        )
-        if tol_dec == 0:
-            return data
-        return _snap_decimal(data, tol_dec)
+        return _snap_decimal_to_tolerances(data, rel=rel, abs_tol=abs_tol)
 
     tol_float = max(abs_tol or 0.0, (rel or 0.0) * builtins.abs(data))
     if tol_float == 0:
@@ -221,5 +215,55 @@ def _round_float_or_decimal(
     return float(_snap_decimal(Decimal(str(data)), Decimal(str(tol_float))))
 
 
+def _round_decimal(data: Decimal, ndigits: int) -> Decimal:
+    # round() needs enough precision for the value's magnitude, the requested
+    # scale, and a carry digit. The default context precision of 28 is too
+    # small for large Decimals, and a reduced caller precision can fail even
+    # for ordinary values. A wider local context keeps the same canonical form
+    # as round() on smaller Decimals, including trailing zeros.
+    precision = max(1, getcontext().prec, data.adjusted() + abs(ndigits) + 2)
+    with localcontext(prec=precision):
+        return round(data, ndigits)
+
+
+def _decimal_grid_precision(data: Decimal, rel_dec: Decimal, abs_dec: Decimal) -> int:
+    extra = max(
+        len(rel_dec.as_tuple().digits),
+        len(abs_dec.as_tuple().digits),
+        1,
+    )
+    magnitude = max(data.adjusted() + 1, 1)
+    return max(
+        1,
+        getcontext().prec,
+        len(data.as_tuple().digits) + extra + 4,
+        magnitude + extra + 4,
+    )
+
+
+def _snap_decimal_to_tolerances(
+    data: Decimal,
+    *,
+    rel: float | None,
+    abs_tol: float | None,
+) -> Decimal:
+    abs_dec = Decimal(str(abs_tol or 0))
+    rel_dec = Decimal(str(rel or 0))
+    # rel * abs(data) and the subsequent snap both use the decimal context.
+    # Large Decimals need more than the default precision or the grid drifts.
+    with localcontext(prec=_decimal_grid_precision(data, rel_dec, abs_dec)):
+        tol_dec = max(abs_dec, rel_dec * builtins.abs(data))
+        if tol_dec == 0:
+            return data
+        return _snap_decimal(data, tol_dec)
+
+
 def _snap_decimal(data: Decimal, increment: Decimal) -> Decimal:
-    return round(data / increment) * increment
+    precision = max(
+        1,
+        getcontext().prec,
+        len(data.as_tuple().digits) + len(increment.as_tuple().digits) + 4,
+        max(data.adjusted() + 1, 1) + len(increment.as_tuple().digits) + 4,
+    )
+    with localcontext(prec=precision):
+        return round(data / increment) * increment

@@ -1,6 +1,6 @@
 import datetime
 import uuid
-from decimal import Decimal
+from decimal import Decimal, getcontext, localcontext
 
 import numpy as np
 import pandas as pd
@@ -323,3 +323,85 @@ def test_round_floats_numpy_and_pandas(snapshot):
     matcher = round_floats(ndigits=3)
     assert np.array([1.23456789, 2.0 / 3.0]) == snapshot(matcher=matcher)
     assert pd.Series([1.23456789, 0.1 + 0.2]) == snapshot(matcher=matcher)
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [
+        # 24 integer digits + 5 decimal places exceed the default precision of 28.
+        ("123456789012345678901234.1234567", "123456789012345678901234.12346"),
+        ("-123456789012345678901234.1234567", "-123456789012345678901234.12346"),
+        ("999999999999999999999999.9999999", "1000000000000000000000000.00000"),
+        # Canonical round() form pads to ndigits, matching smaller Decimals.
+        ("123456789012345678901234567.25", "123456789012345678901234567.25000"),
+        ("1E+40", "10000000000000000000000000000000000000000.00000"),
+        ("1.2", "1.20000"),
+    ],
+)
+def test_round_floats_decimal_beyond_context_precision(value, expected):
+    result = round_floats()(data=Decimal(value), path=())
+    assert str(result) == expected
+    assert AmberDataSerializer.serialize(result) == f"Decimal('{expected}')"
+
+
+def test_round_floats_decimal_negative_ndigits_beyond_context_precision():
+    value = Decimal(123456789012345678901234567890)
+    result = round_floats(ndigits=-2)(data=value, path=())
+    with localcontext(prec=80):
+        expected = round(value, -2)
+    assert result == expected
+    assert repr(result) == repr(expected)
+
+
+def test_round_floats_decimal_ndigits_with_reduced_context_precision():
+    context = getcontext()
+    previous_prec = context.prec
+    context.prec = 6
+    try:
+        result = round_floats()(data=Decimal("12.3"), path=())
+    finally:
+        context.prec = previous_prec
+    assert str(result) == "12.30000"
+
+
+@pytest.mark.parametrize(
+    "kwargs, value, expected",
+    [
+        # Default precision rounds this 29-digit Decimal to 1E+28.
+        (
+            {"abs": 1e-3},
+            "9999999999999999999999999999.9",
+            "9999999999999999999999999999.900",
+        ),
+        (
+            {"abs": 1e-3},
+            "-9999999999999999999999999999.9",
+            "-9999999999999999999999999999.900",
+        ),
+        (
+            {"rel": 1e-3},
+            "9999999999999999999999999999.9",
+            "9999999999999999999999999999.9000",
+        ),
+        (
+            {"rel": 1e-3, "abs": 1e-3},
+            "9999999999999999999999999999.9",
+            "9999999999999999999999999999.9000",
+        ),
+        (
+            {"abs": 1e-3},
+            "1E+40",
+            "10000000000000000000000000000000000000000.000",
+        ),
+    ],
+)
+def test_round_floats_decimal_rel_abs_beyond_context_precision(kwargs, value, expected):
+    result = round_floats(**kwargs)(data=Decimal(value), path=())
+    assert str(result) == expected
+    with localcontext(prec=80):
+        abs_dec = Decimal(str(kwargs.get("abs") or 0))
+        rel_dec = Decimal(str(kwargs.get("rel") or 0))
+        data = Decimal(value)
+        tol = max(abs_dec, rel_dec * abs(data))
+        reference = round(data / tol) * tol
+    assert result == reference
