@@ -157,6 +157,10 @@ def round_floats(
     """
     if ndigits is not None and (rel is not None or abs is not None):
         raise ValueError(gettext("Cannot specify ndigits together with rel or abs"))
+    if rel is not None and not math.isfinite(rel):
+        raise ValueError(gettext("rel must be finite"))
+    if abs is not None and not math.isfinite(abs):
+        raise ValueError(gettext("abs must be finite"))
     if rel is not None and rel < 0:
         raise ValueError(gettext("rel must be >= 0"))
     if abs is not None and abs < 0:
