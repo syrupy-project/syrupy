@@ -3,7 +3,7 @@ from collections import (
     namedtuple,
 )
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 
 import pytest
 
@@ -14,6 +14,8 @@ from syrupy.extensions.amber.serializer import (
     AmberDataSerializer,
     MalformedAmberFile,
 )
+from syrupy.filters import props
+from syrupy.matchers import path_type
 
 
 def test_non_snapshots(snapshot):
@@ -448,3 +450,33 @@ def test_version_marker_after_snapshot_is_malformed(tmp_path: Path) -> None:
 
     with pytest.raises(MalformedAmberFile, match="Version must be specified"):
         AmberDataSerializer.read_file(str(path))
+
+
+@pytest.mark.parametrize(
+    "actual",
+    [
+        Path("/tmp/foo/bar"),
+        PurePosixPath("relative/posix/path"),
+        PureWindowsPath(r"C:\Users\syrupy"),
+        {"nested": Path("/var/log/app.log"), "sibling": PurePosixPath("a/b")},
+    ],
+    ids=["path", "pure_posix", "pure_windows", "nested"],
+)
+def test_pathlib_paths(snapshot, actual):
+    """Path/PurePath serialize with a stable Path(...) posix form (#829)."""
+    assert actual == snapshot
+
+
+def test_pathlib_paths_with_matcher_and_filter():
+    data = {"keep": PurePosixPath("a/b"), "drop": PurePosixPath("c/d")}
+    serialized = AmberDataSerializer.serialize(
+        data,
+        exclude=props("drop"),
+        matcher=path_type(
+            types=(PurePath,), replacer=lambda path, _: path.as_posix().upper()
+        ),
+    )
+    assert "keep" in serialized
+    assert "'A/B'" in serialized
+    assert "drop" not in serialized
+    assert "C/D" not in serialized

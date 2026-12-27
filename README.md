@@ -486,7 +486,7 @@ Syrupy comes with a few built-in preset configurations for you to choose from. Y
 
 **Amber Extensions**
 
-- **`AmberSnapshotExtension`**: This is the default extension which generates `.ambr` files. Serialization of most data types are supported, including stdlib dataclasses.
+- **`AmberSnapshotExtension`**: This is the default extension which generates `.ambr` files. Serialization of most data types are supported, including stdlib dataclasses and `pathlib.Path` / `PurePath` (stable `Path('...')` with posix separators).
   - Line control characters are normalized when snapshots are generated i.e. `\r` and `\n` characters are all written as `\n`. This is to allow interoperability of snapshots between operating systems that use disparate line control characters.
   - **Serializer plugins**: NumPy, pandas, attrs, and Pydantic are **opt-in**. Enable specific plugins with `serializer_plugins`, or set `AmberDataSerializer.auto_serializer_plugins = True` to enable every optional plugin whose package is installed. A future major release may change `auto_serializer_plugins` to default to `True`. See [Serializer plugins](#serializer-plugins). Floating-point noise can be stabilized with [`round_floats`](#round_floats-ndigitsnone-relnone-absnone).
 - **`SingleFileAmberSnapshotExtension`**: A variant of the `AmberSnapshotExtension` which writes 1 snapshot per file.
@@ -496,7 +496,8 @@ Syrupy comes with a few built-in preset configurations for you to choose from. Y
 - **`SingleFileSnapshotExtension`**: This extension creates one `.raw` file per test case. Note that the default behavior of the SingleFileSnapshotExtension is to write raw bytes to disk. There is no further "serialization" that happens. The `SingleFileSnapshotExtension` is mostly used as a building block for other extensions such as the image extensions, the JSON extension, as well as the `SingleFileAmberSnapshotExtension` extension. In the default "binary" mode, attempting to serialize a non-byte-like object will throw a TypeError.
 - **`PNGImageSnapshotExtension`**: An extension of single file, this should be used to produce `.png` files from a byte string.
 - **`SVGImageSnapshotExtension`**: Another extension of single file. This produces `.svg` files from an svg string.
-- **`JSONSnapshotExtension`**: Another extension of single file. This produces `.json` files from dictionaries and lists.
+- **`JSONSnapshotExtension`**: Another extension of single file. This produces `.json` files from dictionaries and lists. `pathlib.Path` / `PurePath` values are serialized as posix strings.
+- **`PathSnapshotExtension`**: Another extension of single file. This snapshots the contents of a `pathlib.Path` into a `.path` text file: a file is stored as UTF-8 text, and a directory is stored as a deterministic sorted manifest of relative POSIX paths. Supports `include`/`exclude` filters on directory entries and `matcher` on file contents, with optional Pygments-highlighted unified diffs.
 
 #### Serializer plugins
 
@@ -633,6 +634,48 @@ The generated snapshot:
 }
 ```
 
+`pathlib.Path` / `PurePath` objects are serialized by Amber and JSON using a stable posix form. Matchers receive the original path object before serialization, so to redact a machine-specific tmp root (or other volatile prefix) use `path_type(types=(PurePath,), replacer=...)` and normalize with `data.as_posix()` when you need POSIX separators on every platform.
+
+#### PathSnapshotExtension
+
+Use `PathSnapshotExtension` when you want to snapshot the *contents* of a generated file or directory instead of the path value itself. The snapshot is stored as a single text `.path` file.
+
+```python
+import pytest
+
+from syrupy.extensions.path import PathSnapshotExtension
+
+
+@pytest.fixture
+def snapshot_path(snapshot):
+    return snapshot.use_extension(PathSnapshotExtension)
+
+
+def test_generated_directory(snapshot_path, tmp_path):
+    (tmp_path / "a.txt").write_text("alpha\n", encoding="utf-8")
+    nested = tmp_path / "nested"
+    nested.mkdir()
+    (nested / "b.txt").write_text("beta\n", encoding="utf-8")
+
+    assert tmp_path == snapshot_path
+```
+
+The generated snapshot is:
+
+```text
+=== a.txt ===
+alpha
+
+=== nested/b.txt ===
+beta
+```
+
+A single file snapshot stores its normalized UTF-8 text directly. Files are decoded as UTF-8 with `\r\n` / `\r` normalized to `\n`; binary or non-UTF-8 files, unreadable paths, and unsupported special files raise `PathSnapshotError`. Directory entries are sorted by relative POSIX path. Symlinks inside the directory are recorded as `=== link -> target ===` without being followed (preventing symlink loops); absolute link targets are stored relative to the symlink when they point inside the snapshotted directory and rejected otherwise so snapshots stay portable. If the root path itself is a symlink it is followed like a normal filesystem path. Empty nested directories are recorded as `=== empty/ ===`; directories whose entries are all filtered out are omitted.
+
+`include`/`exclude` filters apply to directory entries using the standard syrupy property path semantics (for example `props("skip.txt")` or `paths_include(["nested", "b.txt"])`). `matcher` receives each file's content string along with its property path, so `path_type` / `path_value` can normalize or redact file contents. You can also make this extension the default with `--snapshot-default-extension=syrupy.extensions.path.PathSnapshotExtension`.
+
+Diffs are rendered as unified diffs. When `pygments` is installed and colors are enabled, diff output is highlighted with `DiffLexer` / `TerminalFormatter` (the same pattern used by pytest); otherwise, or if highlighting fails, a plain unified diff is shown. This respects `NO_COLOR`, `ANSI_COLORS_DISABLED`, and `--snapshot-no-colors`.
+
 #### Ignoring File Extensions (e.g. DVC Integration)
 
 If using a tool such as [DVC](https://dvc.org/) or other tool where you need to ignore files by file extension, you can update your `pytest.ini` like so:
@@ -659,6 +702,7 @@ addopts = --snapshot-ignore-file-extensions dvc,tmp,zip
 - [Custom comparator](https://github.com/syrupy-project/syrupy/tree/main/tests/integration/test_custom_comparator.py)
 - [Approximate comparator](https://github.com/syrupy-project/syrupy/blob/main/tests/examples/test_custom_approx_comparator.py)
 - [JPEG image extension](https://github.com/syrupy-project/syrupy/tree/main/tests/examples/test_custom_image_extension.py)
+- [Path contents extension](https://github.com/syrupy-project/syrupy/tree/main/tests/examples/test_path_contents_extension.py) -- snapshot file/directory *contents* as a custom extension example (see [PathSnapshotExtension](#pathsnapshotextension) for the built-in contents extension; Path *objects* are built-in to Amber/JSON; directory trees are not mirrored under `__snapshots__`)
 - [Built-in image extensions](https://github.com/syrupy-project/syrupy/blob/main/tests/syrupy/extensions/image/test_image_svg.py)
 - [Amber Serializer Plugins](https://github.com/syrupy-project/syrupy/blob/main/tests/syrupy/extensions/amber/test_amber_serializer_plugins.py) -- NumPy, pandas, attrs, and Pydantic are opt-in; `auto_serializer_plugins` enables every installed optional plugin (stdlib dataclasses are built-in)
 

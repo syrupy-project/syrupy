@@ -118,6 +118,7 @@ class SingleFileSnapshotExtension(AbstractSyrupyExtension):
             SVGImageSnapshotExtension,
         )
         from syrupy.extensions.json import JSONSnapshotExtension  # noqa: F401
+        from syrupy.extensions.path import PathSnapshotExtension  # noqa: F401
 
         extensions: set[str] = set()
         if SingleFileSnapshotExtension.file_extension:
@@ -212,6 +213,7 @@ class SingleFileSnapshotExtension(AbstractSyrupyExtension):
             with NamedTemporaryFile(
                 mode=f"w{cls._write_mode}",
                 encoding=cls.get_write_encoding(),
+                newline="\n" if cls._write_mode == WriteMode.TEXT else None,
                 dir=Path(filepath).parent,
                 prefix=".syrupy-",
                 suffix=".tmp",

@@ -3,12 +3,15 @@ from collections import (
     OrderedDict,
     namedtuple,
 )
+from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 from typing import Any
 
 import pytest
 
 from syrupy.extensions.amber.serializer import AmberDataSerializer
 from syrupy.extensions.json import JSONSnapshotExtension
+from syrupy.filters import props
+from syrupy.matchers import path_type
 
 
 @pytest.fixture
@@ -449,3 +452,30 @@ def test_iterator_serialization():
     ]
     assert json.loads(ext.serialize(enumerate("ab"))) == [[0, "a"], [1, "b"]]
     assert json.loads(ext.serialize(iter([1, 2]))) == [1, 2]
+
+
+@pytest.mark.parametrize(
+    "actual",
+    [
+        Path("/tmp/foo/bar"),
+        PurePosixPath("relative/posix/path"),
+        PureWindowsPath(r"C:\Users\syrupy"),
+        {"nested": Path("/var/log/app.log"), "sibling": PurePosixPath("a/b")},
+    ],
+    ids=["path", "pure_posix", "pure_windows", "nested"],
+)
+def test_pathlib_paths(snapshot_json, actual):
+    """Path/PurePath serialize as posix strings for cross-platform snapshots (#829)."""
+    assert actual == snapshot_json
+
+
+def test_pathlib_paths_with_matcher_and_filter():
+    data = {"keep": PurePosixPath("a/b"), "drop": PurePosixPath("c/d")}
+    serialized = JSONSnapshotExtension().serialize(
+        data,
+        exclude=props("drop"),
+        matcher=path_type(
+            types=(PurePath,), replacer=lambda path, _: path.as_posix().upper()
+        ),
+    )
+    assert json.loads(serialized) == {"keep": "A/B"}

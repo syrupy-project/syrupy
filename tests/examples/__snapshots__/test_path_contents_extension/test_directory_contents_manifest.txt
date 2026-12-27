@@ -1,0 +1,5 @@
+=== a.txt ===
+alpha
+
+=== nested/b.txt ===
+beta
