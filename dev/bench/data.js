@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798404544990,
+  "lastUpdate": 1798405943349,
   "repoUrl": "https://github.com/syrupy-project/syrupy",
   "entries": {
     "Benchmark": [
@@ -24743,6 +24743,58 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.0956976370014246",
             "extra": "mean: 627.8936228000006 msec\nrounds: 5"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noahnu@gmail.com",
+            "name": "Noah Ulster",
+            "username": "noahnu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "aeec5af5f260b098cf60e3d53b39466c90ad3aff",
+          "message": "feat: add optional visual PNG snapshot extension (#1351)\n\nAdd VisualPNGSnapshotExtension behind syrupy[visual] (pillow + pixelmatch)\nto compare PNG snapshots with configurable pixel tolerance and write\n.received.png / .diff.png sidecars on mismatch.",
+          "timestamp": "2026-12-27T15:48:26-05:00",
+          "tree_id": "bf7dfe4a399fadcc221e9a448c1fd9cb66c80a7a",
+          "url": "https://github.com/syrupy-project/syrupy/commit/aeec5af5f260b098cf60e3d53b39466c90ad3aff"
+        },
+        "date": 1798405942398,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_reads",
+            "value": 1.3352308159594928,
+            "unit": "iter/sec",
+            "range": "stddev: 0.15284405912031218",
+            "extra": "mean: 748.9341828 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_writes",
+            "value": 1.1269722774716793,
+            "unit": "iter/sec",
+            "range": "stddev: 0.3523953114042157",
+            "extra": "mean: 887.3332734000015 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_partial_selection.py::test_partial_selection_teardown",
+            "value": 1.8473519119608595,
+            "unit": "iter/sec",
+            "range": "stddev: 0.03871647145382651",
+            "extra": "mean: 541.3153788000017 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_standard.py::test_standard",
+            "value": 1.3473550311461207,
+            "unit": "iter/sec",
+            "range": "stddev: 0.11480240623602078",
+            "extra": "mean: 742.1948757999999 msec\nrounds: 5"
           }
         ]
       }
