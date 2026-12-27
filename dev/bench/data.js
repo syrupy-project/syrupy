@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798403074627,
+  "lastUpdate": 1798403801930,
   "repoUrl": "https://github.com/syrupy-project/syrupy",
   "entries": {
     "Benchmark": [
@@ -24587,6 +24587,58 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.07833703746061245",
             "extra": "mean: 694.4913669999992 msec\nrounds: 5"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noahnu@gmail.com",
+            "name": "Noah Ulster",
+            "username": "noahnu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "55f4ab09ab06b358ed65b19a590d686859d03747",
+          "message": "Merge pull request #1376 from syrupy-project/fix/round-floats-decimal-precision\n\nfix(matchers): keep Decimal rounding and grid snapping precise",
+          "timestamp": "2026-12-27T15:35:50-05:00",
+          "tree_id": "09d300c1ed822f4432e0d92b0374054f63171026",
+          "url": "https://github.com/syrupy-project/syrupy/commit/55f4ab09ab06b358ed65b19a590d686859d03747"
+        },
+        "date": 1798403800961,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_reads",
+            "value": 1.6688929615328958,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0625523817476136",
+            "extra": "mean: 599.1996029999967 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_writes",
+            "value": 1.4317903874931734,
+            "unit": "iter/sec",
+            "range": "stddev: 0.17320927053080962",
+            "extra": "mean: 698.4262561999969 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_partial_selection.py::test_partial_selection_teardown",
+            "value": 2.8316753980537244,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0018413358746463967",
+            "extra": "mean: 353.14782220000325 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_standard.py::test_standard",
+            "value": 1.5430368849635543,
+            "unit": "iter/sec",
+            "range": "stddev: 0.06777034923998326",
+            "extra": "mean: 648.0726479999987 msec\nrounds: 5"
           }
         ]
       }
