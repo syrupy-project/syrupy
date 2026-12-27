@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798403801930,
+  "lastUpdate": 1798404186728,
   "repoUrl": "https://github.com/syrupy-project/syrupy",
   "entries": {
     "Benchmark": [
@@ -24639,6 +24639,58 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.06777034923998326",
             "extra": "mean: 648.0726479999987 msec\nrounds: 5"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noahnu@gmail.com",
+            "name": "Noah Ulster",
+            "username": "noahnu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "6f48cbfe72ffd02039bd302cafe718862d5c60fc",
+          "message": "feat: serialize pathlib Path/PurePath stably in Amber and JSON (#1350)\n\nAdd cross-platform Path(...) / posix-string serialization and document\nfile/directory contents snapshotting as a custom extension example.\nCloses #829.",
+          "timestamp": "2026-12-27T15:42:20-05:00",
+          "tree_id": "af2a1f19c7cddae89c4cdf346c7463896cf2ba51",
+          "url": "https://github.com/syrupy-project/syrupy/commit/6f48cbfe72ffd02039bd302cafe718862d5c60fc"
+        },
+        "date": 1798404186063,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_reads",
+            "value": 1.1224866850191701,
+            "unit": "iter/sec",
+            "range": "stddev: 0.08886070779687534",
+            "extra": "mean: 890.8791643999962 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_writes",
+            "value": 0.9616062422036883,
+            "unit": "iter/sec",
+            "range": "stddev: 0.2536758476022669",
+            "extra": "mean: 1.0399266935999976 sec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_partial_selection.py::test_partial_selection_teardown",
+            "value": 1.7052648662613976,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0033369904548986398",
+            "extra": "mean: 586.4191655999974 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_standard.py::test_standard",
+            "value": 1.068869233906219,
+            "unit": "iter/sec",
+            "range": "stddev: 0.09426902793947714",
+            "extra": "mean: 935.5681390000029 msec\nrounds: 5"
           }
         ]
       }
