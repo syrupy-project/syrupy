@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798402295696,
+  "lastUpdate": 1798402731837,
   "repoUrl": "https://github.com/syrupy-project/syrupy",
   "entries": {
     "Benchmark": [
@@ -24431,6 +24431,58 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.11333352348906718",
             "extra": "mean: 1.0269614912000022 sec\nrounds: 5"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "33073888+eduardo-afonsojr@users.noreply.github.com",
+            "name": "Eduardo Afonso",
+            "username": "eduardo-afonsojr"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "1d09be8d089064cd8bacb801d4b739a34772faef",
+          "message": "fix(json): serialize mappingproxy as a JSON object (#1372)",
+          "timestamp": "2026-12-27T15:18:11-05:00",
+          "tree_id": "09b95f2f7c475354460c0cb2e65bcb189d142014",
+          "url": "https://github.com/syrupy-project/syrupy/commit/1d09be8d089064cd8bacb801d4b739a34772faef"
+        },
+        "date": 1798402730849,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_reads",
+            "value": 1.6524001822352898,
+            "unit": "iter/sec",
+            "range": "stddev: 0.10204321375209811",
+            "extra": "mean: 605.1802769999981 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_writes",
+            "value": 1.2867321158908536,
+            "unit": "iter/sec",
+            "range": "stddev: 0.2928390195206682",
+            "extra": "mean: 777.1625403999976 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_partial_selection.py::test_partial_selection_teardown",
+            "value": 2.283640093260745,
+            "unit": "iter/sec",
+            "range": "stddev: 0.031606230684539396",
+            "extra": "mean: 437.89737400000206 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_standard.py::test_standard",
+            "value": 1.5642883741502642,
+            "unit": "iter/sec",
+            "range": "stddev: 0.09301147801125965",
+            "extra": "mean: 639.2683194000014 msec\nrounds: 5"
           }
         ]
       }
