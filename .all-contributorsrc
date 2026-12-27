@@ -503,6 +503,15 @@
       "contributions": [
         "bug"
       ]
+    },
+    {
+      "login": "eduardo-afonsojr",
+      "name": "Eduardo Afonso",
+      "avatar_url": "https://avatars.githubusercontent.com/u/33073888?v=4",
+      "profile": "https://www.linkedin.com/in/eduardo-afonsojr",
+      "contributions": [
+        "bug"
+      ]
     }
   ],
   "contributorsPerLine": 7,
