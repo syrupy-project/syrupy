@@ -13,7 +13,7 @@ from syrupy.data import (
     Snapshot,
     SnapshotCollection,
 )
-from syrupy.exceptions import TaintedSnapshotError
+from syrupy.exceptions import SnapshotFileCollisionError, TaintedSnapshotError
 from syrupy.extensions.amber.serializer import AmberDataSerializer
 from syrupy.location import PyTestLocation
 from syrupy.types import PropertyFilter, PropertyMatcher, SerializableData
@@ -26,6 +26,12 @@ if TYPE_CHECKING:
         SerializedData,
         SnapshotIndex,
     )
+
+
+# Single-file snapshots are one file per test, so a file claimed by one test must
+# never be written by another. Keyed by snapshot path, valued by the parametrized
+# id that claimed it.
+_SNAPSHOT_FILE_OWNERS: dict[str, str] = {}
 
 
 class WriteMode(StrEnum):
@@ -63,11 +69,38 @@ class SingleFileSnapshotExtension(AbstractSyrupyExtension):
     def get_snapshot_name(
         cls, *, test_location: "PyTestLocation", index: "SnapshotIndex" = 0
     ) -> str:
-        return cls.__clean_filename(
+        name = cls.__clean_filename(
             AbstractSyrupyExtension.get_snapshot_name(
                 test_location=test_location, index=index
             )
         )
+        cls.__check_file_collision(test_location=test_location, name=name)
+        return name
+
+    @classmethod
+    def __check_file_collision(
+        cls, *, test_location: "PyTestLocation", name: str
+    ) -> None:
+        """
+        Raise when a different test already owns this snapshot file.
+
+        The name is sanitized, so ids that differ only in characters that cannot
+        appear in a file name collapse onto one file. Without this check the second
+        test silently reads and writes the first test's snapshot, so one of the two
+        passes against a value it never produced.
+        """
+        location = str(
+            Path(cls.dirname(test_location=test_location)).joinpath(
+                f"{name}{cls._snapshot_suffix()}"
+            )
+        )
+        identity = test_location.snapshot_name_parametrized
+        owner = _SNAPSHOT_FILE_OWNERS.get(location)
+        if owner is not None and owner != identity and Path(location).exists():
+            raise SnapshotFileCollisionError(
+                path=location, existing=owner, incoming=identity
+            )
+        _SNAPSHOT_FILE_OWNERS[location] = identity
 
     def delete_snapshots(
         self, *, snapshot_location: str, snapshot_names: set[str]
