@@ -557,18 +557,20 @@ def qdiff(
             # show included lines with the ends truncated off
             + [
                 adj_line
-                for n, line in enumerate(lines[line_idx_from:line_idx_to])
-                # adjust the first line shown to be from the first different spotted
+                for n, line in enumerate(
+                    lines[line_idx_from:line_idx_to], start=line_idx_from
+                )
+                # window the first differing line around the first different char
                 for line_start, line_end in [
                     (
                         (
                             max(first_diff_char_idx - line_size_limit, 0)
-                            if n == line_idx_from
+                            if n == first_diff_line_idx
                             else 0
                         ),
                         (
                             first_diff_char_idx + line_size_limit
-                            if n == line_idx_from
+                            if n == first_diff_line_idx
                             else line_size_limit
                         ),
                     ),
