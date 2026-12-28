@@ -32,7 +32,7 @@ class SnapshotFileCollisionError(Exception):
                 "  existing: {existing}\n"
                 "  incoming: {incoming}\n"
                 "SingleFileSnapshotExtension removes characters that cannot appear in a "
-                "file name (\\ / ? * : | \" < >) and control characters, so "
+                'file name (\\ / ? * : | " < >) and control characters, so '
                 "parametrization ids that differ only in those characters share one "
                 "snapshot file, and each test would compare against the other's value.\n"
                 "Give the parametrizations ids that differ in other characters, for "

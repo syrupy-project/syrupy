@@ -1,7 +1,5 @@
 from pathlib import Path
 
-import pytest
-
 
 def test_single_file_snapshot_filename_collision(pytester):
     """Ids that differ only in stripped characters must not share one snapshot."""
