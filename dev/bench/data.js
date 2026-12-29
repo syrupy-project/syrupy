@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798507122529,
+  "lastUpdate": 1798507279428,
   "repoUrl": "https://github.com/syrupy-project/syrupy",
   "entries": {
     "Benchmark": [
@@ -24951,6 +24951,58 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.09887960896100455",
             "extra": "mean: 673.7280086000055 msec\nrounds: 5"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noahnu@gmail.com",
+            "name": "Noah Ulster",
+            "username": "noahnu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "ceef0250f0141f9b17d549346d62162096f3ec3c",
+          "message": "refactor(matchers): clarify path_value replacement and cover literal mode (#1384)\n\nReplace the walrus-in-lambda check with a nested helper, and assert that\nnon-matching values skip the replacer in both regex and default modes.",
+          "timestamp": "2026-12-28T20:20:43-05:00",
+          "tree_id": "c3c7640fc0758b40351c196fdda0321bdb3ff5e7",
+          "url": "https://github.com/syrupy-project/syrupy/commit/ceef0250f0141f9b17d549346d62162096f3ec3c"
+        },
+        "date": 1798507278152,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_reads",
+            "value": 2.109508732965341,
+            "unit": "iter/sec",
+            "range": "stddev: 0.08680225149788115",
+            "extra": "mean: 474.04402000000164 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_writes",
+            "value": 1.606350589083555,
+            "unit": "iter/sec",
+            "range": "stddev: 0.3090241825425138",
+            "extra": "mean: 622.5291083999998 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_partial_selection.py::test_partial_selection_teardown",
+            "value": 3.0905323206300124,
+            "unit": "iter/sec",
+            "range": "stddev: 0.007596382968949506",
+            "extra": "mean: 323.5688535999998 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_standard.py::test_standard",
+            "value": 1.975859056008024,
+            "unit": "iter/sec",
+            "range": "stddev: 0.09050659713777337",
+            "extra": "mean: 506.10897419999935 msec\nrounds: 5"
           }
         ]
       }
