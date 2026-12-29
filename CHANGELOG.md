@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 <!-- MARKER -->
 
+## [v8.0.2](https://github.com/syrupy-project/syrupy/releases/tag/v8.0.2) (2026-12-29)
+
+## What's Changed
+* fix(matchers): only call path_value replacer when the value matches by @dayfarer in https://github.com/syrupy-project/syrupy/pull/1383
+* chore(deps): update dependency hypothesis to v6.179.0 by @renovate[bot] in https://github.com/syrupy-project/syrupy/pull/1381
+* refactor(matchers): clarify path_value replacement and cover literal mode by @noahnu in https://github.com/syrupy-project/syrupy/pull/1384
+
+## New Contributors
+* @dayfarer made their first contribution in https://github.com/syrupy-project/syrupy/pull/1383
+
+**Full Changelog**: https://github.com/syrupy-project/syrupy/compare/v8.0.1...v8.0.2
+
 ## [v8.0.1](https://github.com/syrupy-project/syrupy/releases/tag/v8.0.1) (2026-12-27)
 
 ## What's Changed
