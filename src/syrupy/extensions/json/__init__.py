@@ -65,7 +65,12 @@ class JSONSnapshotExtension(SingleFileSnapshotExtension):
         if isinstance(first, str):
             return all(isinstance(value, str) for value in values)
         if isinstance(first, (int, float)):
-            return all(isinstance(value, (int, float)) for value in values)
+            # NaN is incomparable with every number, so a plain sorted()
+            # would leave it in input order; route it through the
+            # deterministic slow path below instead.
+            return all(
+                isinstance(value, (int, float)) and value == value for value in values
+            )
         return False
 
     @staticmethod
