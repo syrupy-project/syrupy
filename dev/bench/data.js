@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798406067669,
+  "lastUpdate": 1798506617227,
   "repoUrl": "https://github.com/syrupy-project/syrupy",
   "entries": {
     "Benchmark": [
@@ -24847,6 +24847,58 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.11799806218024246",
             "extra": "mean: 650.6603307999939 msec\nrounds: 5"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noble.html@gmail.com",
+            "name": "noble",
+            "username": "dayfarer"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "ce79b88b2b0b073fed33a5567c5fa5422253ac61",
+          "message": "fix(matchers): only call path_value replacer when the value matches (#1383)\n\npath_value called the replacer with match=None when the path matched but\nthe value did not, so the README example failed with \"TypeError:\n'NoneType' object is not subscriptable\". Leave such values unchanged, as\ndocumented, and add the missing regex=True to the README example.\n\nCo-authored-by: dayfarer <256912981+dayfarer@users.noreply.github.com>\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-28T20:09:30-05:00",
+          "tree_id": "6962bc61c9a6390320386401a8d5ab4f15452c64",
+          "url": "https://github.com/syrupy-project/syrupy/commit/ce79b88b2b0b073fed33a5567c5fa5422253ac61"
+        },
+        "date": 1798506616264,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_reads",
+            "value": 1.1780852935599788,
+            "unit": "iter/sec",
+            "range": "stddev: 0.08293989537601194",
+            "extra": "mean: 848.834974399999 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_writes",
+            "value": 1.002939461309008,
+            "unit": "iter/sec",
+            "range": "stddev: 0.26044345709872846",
+            "extra": "mean: 997.0691537999998 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_partial_selection.py::test_partial_selection_teardown",
+            "value": 2.099042407533941,
+            "unit": "iter/sec",
+            "range": "stddev: 0.004743692172502211",
+            "extra": "mean: 476.40771639999855 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_standard.py::test_standard",
+            "value": 1.1184307885274445,
+            "unit": "iter/sec",
+            "range": "stddev: 0.07462903063883204",
+            "extra": "mean: 894.1098638 msec\nrounds: 5"
           }
         ]
       }
