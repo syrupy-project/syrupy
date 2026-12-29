@@ -154,6 +154,17 @@ def test_sort_homogeneous_scalars_keep_natural_order():
     assert list(JSONSnapshotExtension.sort([])) == []
 
 
+def test_sort_nan_is_deterministic():
+    # NaN compares unequal to everything, including itself, so it has no
+    # natural total order: a plain sorted() leaves it wherever the input
+    # put it. sort() must normalize regardless of input order.
+    nan = float("nan")
+    for items in ([nan, 1.0, 2.0], [1.0, nan, 2.0], [2.0, 1.0, nan]):
+        result = list(JSONSnapshotExtension.sort(items))
+        assert result[:2] == [1.0, 2.0]
+        assert result[2] != result[2]  # NaN
+
+
 def test_serialize_partial_order_frozensets_have_stable_order():
     ext = JSONSnapshotExtension()
     value = {
