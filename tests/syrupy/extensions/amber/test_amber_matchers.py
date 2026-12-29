@@ -160,9 +160,15 @@ def test_path_value_replaces_nested_value_in_literal_mode():
 
 
 def test_path_value_only_calls_replacer_when_value_matches():
+    calls: list[str] = []
+
+    def replacer(data, match):
+        calls.append(str(data))
+        return match[0].replace(match[1], "<tmp-file-path>/")
+
     matcher = path_value(
         mapping={"file_path": r"\w+://(.*/)+dir/filename.txt"},
-        replacer=lambda _, match: match[0].replace(match[1], "<tmp-file-path>/"),
+        replacer=replacer,
         types=(str,),
         regex=True,
     )
@@ -173,6 +179,26 @@ def test_path_value_only_calls_replacer_when_value_matches():
         == "scheme://<tmp-file-path>/dir/filename.txt"
     )
     assert matcher(data="other.txt", path=path) == "other.txt"
+    assert calls == ["scheme://tmp/123/dir/filename.txt"]
+
+
+def test_path_value_literal_mode_leaves_non_matching_values_unchanged():
+    calls: list[str] = []
+
+    def replacer(data, match):
+        calls.append(str(data))
+        return "REDACTED"
+
+    matcher = path_value(
+        {"user.token": "abc12345"},
+        types=(str,),
+        replacer=replacer,
+    )
+    path = (("user", dict), ("token", str))
+
+    assert matcher(data="abc12345", path=path) == "REDACTED"
+    assert matcher(data="public", path=path) == "public"
+    assert calls == ["abc12345"]
 
 
 def test_compose_matchers_continues_after_strict_path_type_mismatch():

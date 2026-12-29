@@ -100,16 +100,23 @@ def path_value(
     # silently left unreplaced.
     value_patterns = {(k if regex else re.escape(k)): v for k, v in mapping.items()}
     kwargs["mapping"] = dict.fromkeys(mapping, types)
-    kwargs["replacer"] = lambda data, path_matches: (
-        replacer(data, value_match)
-        if path_matches.re.pattern in value_patterns
-        and (
-            value_match := _path_match(
-                str(data), value_patterns[path_matches.re.pattern], regex
-            )
+
+    def replace_when_value_matches(
+        data: "SerializableData", path_matches: "MatchResult"
+    ) -> "SerializableData":
+        # path_type always passes the path Match for mapping hits.
+        assert path_matches is not None
+        value_pattern = value_patterns.get(path_matches.re.pattern)
+        value_match = (
+            None
+            if value_pattern is None
+            else _path_match(str(data), value_pattern, regex)
         )
-        else data
-    )
+        if value_match is None:
+            return data
+        return replacer(data, value_match)
+
+    kwargs["replacer"] = replace_when_value_matches
     return path_type(**kwargs)
 
 
