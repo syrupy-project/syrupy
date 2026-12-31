@@ -14,6 +14,30 @@ Day-to-day maintenance, issue triage, and development are led by me, Noah. Contr
 
 — Noah (@noahnu)
 
+## Table of Contents
+
+- [Overview](#overview)
+- [Motivation](#motivation)
+- [Installation](#installation)
+  - [Pytest and Python Compatibility](#pytest-and-python-compatibility)
+- [Usage](#usage)
+  - [Basic Usage](#basic-usage)
+  - [CLI Options](#cli-options)
+  - [Assertion Options](#assertion-options)
+  - [Advanced Usage](#advanced-usage)
+  - [Extending Syrupy](#extending-syrupy)
+  - [Inline Snapshots](#inline-snapshots)
+- [IDE Integrations](#ide-integrations)
+  - [PyCharm](#pycharm)
+- [Known Limitations](#known-limitations)
+- [Migrating from another tool](#migrating-from-another-tool)
+  - [From snapshottest](#from-snapshottest)
+- [Uninstalling](#uninstalling)
+- [Contributing](#contributing)
+- [Contributors](#contributors)
+- [Benchmarks](#benchmarks)
+- [License](#license)
+
 ## Motivation
 
 Syrupy upholds three principles:
