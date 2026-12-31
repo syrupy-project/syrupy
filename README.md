@@ -747,6 +747,8 @@ If you have decided not to use Syrupy for your project after giving us a try, we
 
 Feel free to open a PR or GitHub issue. Contributions welcome!
 
+Search open and closed issues first, then file an issue before opening a pull request. AI-generated contributions are allowed; see the [contributing guide](CONTRIBUTING.md#ai-contributions) for the official stance and guidelines. If you use a coding agent, see [AGENTS.md](AGENTS.md).
+
 To develop locally, clone this repository and run `. script/bootstrap` to install test dependencies. You can then use `inv --list` to see available commands. `inv` is the short form of `invoke`.
 
 See the [contributing guide](CONTRIBUTING.md), the [code of conduct](CODE_OF_CONDUCT.md), and the [security policy](SECURITY.md).
