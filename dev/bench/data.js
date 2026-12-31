@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798743217482,
+  "lastUpdate": 1798744516189,
   "repoUrl": "https://github.com/syrupy-project/syrupy",
   "entries": {
     "Benchmark": [
@@ -25055,6 +25055,58 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.10913121721735927",
             "extra": "mean: 631.4154974000019 msec\nrounds: 5"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "256912981+dayfarer@users.noreply.github.com",
+            "name": "noble",
+            "username": "dayfarer"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f4e9d39e4a6d762b312cfeb5be5a2357bb912360",
+          "message": "fix: keep snapshots of deselected tests (#1387)\n\nUnused detection guessed which tests `-k` had selected by matching the\nexpression against snapshot names, and could not tell parameters apart\nfor `-m` and `--deselect`. `--snapshot-update` then deleted snapshots of\ntests that were only deselected. Treat collected tests that were not\nselected like skipped ones. Record tests through `pytest_itemcollected`,\nwhich fires for every test before any plugin or conftest can remove it.\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-31T14:14:33-05:00",
+          "tree_id": "337c8e9eb21c1b46678fc92cf709357d5af441f2",
+          "url": "https://github.com/syrupy-project/syrupy/commit/f4e9d39e4a6d762b312cfeb5be5a2357bb912360"
+        },
+        "date": 1798744515413,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_reads",
+            "value": 1.328174603295404,
+            "unit": "iter/sec",
+            "range": "stddev: 0.06920351219826588",
+            "extra": "mean: 752.9130564 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_writes",
+            "value": 1.1554345553266798,
+            "unit": "iter/sec",
+            "range": "stddev: 0.17861583795807334",
+            "extra": "mean: 865.4752408000007 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_partial_selection.py::test_partial_selection_teardown",
+            "value": 2.295846712096891,
+            "unit": "iter/sec",
+            "range": "stddev: 0.01834480419379593",
+            "extra": "mean: 435.56914960000057 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_standard.py::test_standard",
+            "value": 1.2390968801845528,
+            "unit": "iter/sec",
+            "range": "stddev: 0.06792926747558606",
+            "extra": "mean: 807.0393977999998 msec\nrounds: 5"
           }
         ]
       }
