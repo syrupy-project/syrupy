@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798747533151,
+  "lastUpdate": 1798748851902,
   "repoUrl": "https://github.com/syrupy-project/syrupy",
   "entries": {
     "Benchmark": [
@@ -25410,6 +25410,107 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.02051763009087136",
             "extra": "mean: 535.2979767999898 msec\nrounds: 5"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noahnu@gmail.com",
+            "name": "Noah Ulster",
+            "username": "noahnu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8ac9cfb553a2270b3191e70832ba4fcc2fc71381",
+          "message": "docs: add a table of contents to the README (#1393)\n\nThe README is long and is also published on PyPI and GitHub Pages, where GitHub's outline menu is unavailable.",
+          "timestamp": "2026-12-31T15:26:23-05:00",
+          "tree_id": "7f18efbff1792dcb96a3850562819b0930ceccfe",
+          "url": "https://github.com/syrupy-project/syrupy/commit/8ac9cfb553a2270b3191e70832ba4fcc2fc71381"
+        },
+        "date": 1798748851067,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_reads",
+            "value": 1.0973310732948276,
+            "unit": "iter/sec",
+            "range": "stddev: 0.09564850899877562",
+            "extra": "mean: 911.3019984000061 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_writes",
+            "value": 0.9353964592790392,
+            "unit": "iter/sec",
+            "range": "stddev: 0.2761203869366203",
+            "extra": "mean: 1.0690654107999875 sec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_large_snapshots.py::test_amber_large_file_reads",
+            "value": 10.381826047902637,
+            "unit": "iter/sec",
+            "range": "stddev: 0.010498872371325622",
+            "extra": "mean: 96.32216869998729 msec\nrounds: 10"
+          },
+          {
+            "name": "benchmarks/test_large_snapshots.py::test_single_file_large_writes",
+            "value": 7.619078037309692,
+            "unit": "iter/sec",
+            "range": "stddev: 0.002275936989875647",
+            "extra": "mean: 131.24947599999928 msec\nrounds: 10"
+          },
+          {
+            "name": "benchmarks/test_partial_selection.py::test_partial_selection_teardown",
+            "value": 1.6836610842565778,
+            "unit": "iter/sec",
+            "range": "stddev: 0.005715102157899575",
+            "extra": "mean: 593.9437629999929 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_standard.py::test_standard",
+            "value": 1.025389360386492,
+            "unit": "iter/sec",
+            "range": "stddev: 0.1090923185794171",
+            "extra": "mean: 975.2392980000081 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_unused_detection.py::test_amber_partial_marker_teardown",
+            "value": 2.420755385088703,
+            "unit": "iter/sec",
+            "range": "stddev: 0.06769425742800073",
+            "extra": "mean: 413.0941961999838 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_unused_detection.py::test_amber_partial_split_teardown",
+            "value": 3.717050083158257,
+            "unit": "iter/sec",
+            "range": "stddev: 0.003791695924815195",
+            "extra": "mean: 269.03054239999165 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_unused_detection.py::test_amber_partial_split_xdist_teardown",
+            "value": 1.4571676076259639,
+            "unit": "iter/sec",
+            "range": "stddev: 0.013372069907083724",
+            "extra": "mean: 686.2628531999917 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_unused_detection.py::test_unused_many_similar_files",
+            "value": 6.746161528325953,
+            "unit": "iter/sec",
+            "range": "stddev: 0.06355747609026738",
+            "extra": "mean: 148.23244237499722 msec\nrounds: 8"
+          },
+          {
+            "name": "benchmarks/test_xdist.py::test_xdist_unused_merge",
+            "value": 1.2037582370281128,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0921650928775797",
+            "extra": "mean: 830.7315947999996 msec\nrounds: 5"
           }
         ]
       }
