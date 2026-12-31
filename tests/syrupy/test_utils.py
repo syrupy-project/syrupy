@@ -17,6 +17,7 @@ from syrupy.utils import (
     import_module_member,
     is_snapshot_write_sidecar,
     open_with_permission_retry,
+    qdiff,
     replace_atomic,
     set_snapshot_file_lock,
     should_use_snapshot_file_lock,
@@ -749,3 +750,16 @@ def test_windows_exclusive_file_lock_retries_until_sentinel_is_readable(
 
     assert reads["n"] >= 2
     assert calls == [(1, 1), (2, 1)]
+
+
+def test_qdiff_shows_first_difference_beyond_line_and_width_limits() -> None:
+    lines_a = [f"line{i}\n" for i in range(20)]
+    lines_b = list(lines_a)
+    lines_a[10] = "x" * 100 + "A" + "y" * 100 + "\n"
+    lines_b[10] = "x" * 100 + "B" + "y" * 100 + "\n"
+
+    diff = "".join(qdiff(lines_a, lines_b, line_diff_limit=2, line_size_limit=10))
+
+    assert "- ..." in diff
+    assert "A" in diff
+    assert "B" in diff
