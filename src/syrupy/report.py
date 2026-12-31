@@ -237,7 +237,8 @@ class SnapshotReport:
 
         Summary
         -k: is evaluated and used to match against snapshot names when present
-        -m: is ignored for now as markers are not matched to snapshot names
+        -m/--deselect: not parsed here; collected tests that were not selected
+        keep their snapshots, the same way skipped tests do
         --pyargs: arguments are imported to get their file locations
         [args]: a path provided e.g. tests/test_file.py::TestClass::test_method
         would result in `"tests/test_file.py"` being stored as the location in a
@@ -327,6 +328,8 @@ class SnapshotReport:
 
         Summary, if a snapshot was supposed to be run based on the invocation args
         and it was not, then it should be marked as unused otherwise ignored.
+        Snapshots of skipped or deselected tests are ignored: those tests did not
+        run, so the snapshot cannot be judged obsolete.
         """
         unused_collections = SnapshotCollections()
         for unused_snapshot_collection in self._diff_snapshot_collections(

@@ -75,6 +75,12 @@ tests, combine the marker with the update option:
 pytest --snapshot-update -m syrupy_snapshot
 ```
 
+#### Unused snapshots
+
+Syrupy reports snapshots that were discovered but not used. A full run fails when unused snapshots are found, and `--snapshot-update` deletes them.
+
+Snapshots stay in place when their test did not run. That includes skipped tests and tests deselected with `-k`, `-m`, `--deselect`, `--lf`, or a collection hook such as `pytest_collection_modifyitems`. A later full run still removes snapshots whose tests were deleted. A partial `--snapshot-update` updates the snapshots for tests that ran and leaves the rest alone.
+
 #### Usage in `unittest.TestCase` subclasses
 
 [Due to limitations in `unittest` and `pytest`](https://docs.pytest.org/en/stable/how-to/unittest.html#pytest-features-in-unittest-testcase-subclasses), the `snapshot` fixture is not directly usable in `TestCase` subclasses (including Django's `TestCase`).
@@ -195,7 +201,7 @@ These are the cli options exposed to `pytest` by the plugin.
 
 | Option                         | Description                                                                                                                    | Default                                                                                                      |
 | ------------------------------ |--------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
-| `--snapshot-update`            | Snapshots will be updated to match assertions and unused snapshots will be deleted.                                            | `False`                                                                                                      |
+| `--snapshot-update`            | Snapshots will be updated to match assertions. Unused snapshots are deleted when their tests ran or no longer exist. Snapshots of skipped or deselected tests are kept. | `False`                                                                                                      |
 | `--snapshot-update-new-only`   | Snapshots that do not yet exist will be written, but existing snapshots are not modified or deleted on mismatch. | `False`                                                                                                      |
 | `--snapshot-details`           | Includes details of unused, generated, and updated snapshots (test name and snapshot location) in the final report.                                    | `False`                                                                                                      |
 | `--snapshot-warn-unused`       | Prints a warning on unused snapshots rather than fail the test suite.                                                          | `False`                                                                                                      |
