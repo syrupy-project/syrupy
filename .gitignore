@@ -42,6 +42,8 @@ coverage
 htmlcov/
 benchmarks/test_cases/__snapshots__
 .hypothesis
+benchmarks.json
+.benchmark-ab/
 
 # Environments
 .env

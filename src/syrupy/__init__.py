@@ -236,13 +236,26 @@ def pytest_collection_modifyitems(
     session: Any, config: Any, items: list["pytest.Item"]
 ) -> None:
     """
-    After tests are collected and before any modification is performed.
+    Mark snapshot tests and record the current item list.
+
+    Collection recording also happens in ``pytest_itemcollected``, which sees
+    every item before another plugin or conftest can remove it. This hook still
+    records items so tests added during collection modification are not missed.
     https://docs.pytest.org/en/latest/reference.html#_pytest.hookspec.pytest_collection_modifyitems
     """
     for item in items:
         if "snapshot" in getattr(item, "fixturenames", ()):
             item.add_marker("syrupy_snapshot")
     config._syrupy.collect_items(items)
+
+
+def pytest_itemcollected(item: "pytest.Item") -> None:
+    """
+    Record every collected test, whatever removes it from the run afterwards.
+    https://docs.pytest.org/en/latest/reference.html#_pytest.hookspec.pytest_itemcollected
+    """
+    config: Any = item.config
+    config._syrupy.collect_items([item])
 
 
 def _last_failed_filtered_collection(config: Any) -> bool:

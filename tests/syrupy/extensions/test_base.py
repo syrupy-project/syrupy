@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from syrupy.constants import DIFF_LINE_COUNT_LIMIT
+from syrupy.constants import DIFF_LINE_COUNT_LIMIT, DIFF_LINE_WIDTH_LIMIT
 from syrupy.extensions.amber import AmberSnapshotExtension
 from syrupy.extensions.base import SnapshotReporter
 
@@ -92,3 +92,55 @@ class TestSnapshotReporter:
         str_b = "\n".join(obj_b)
         with osenv(NO_COLOR="true"):
             assert "\n".join(Reporter().diff_lines(str_a, str_b)) == snapshot
+
+    def test_diff_later_long_line(self, Reporter, snapshot, osenv):
+        # First difference is after line 0 and past the width limit, so the
+        # user-visible diff has to window that later line around the change.
+        line_width = DIFF_LINE_WIDTH_LIMIT + 500
+        diff_at = DIFF_LINE_WIDTH_LIMIT + 200
+        received = [f"{i:02d}" + ("a" * line_width) for i in range(12)]
+        snapshot_lines = list(received)
+        received[5] = "05" + ("a" * diff_at) + "R" + ("a" * (line_width - diff_at - 1))
+        snapshot_lines[5] = (
+            "05" + ("a" * diff_at) + "S" + ("a" * (line_width - diff_at - 1))
+        )
+        with osenv(NO_COLOR="true"):
+            assert (
+                "\n".join(
+                    Reporter().diff_lines(
+                        "\n".join(received), "\n".join(snapshot_lines)
+                    )
+                )
+                == snapshot
+            )
+
+    def test_diff_long_line_after_line_limit(self, Reporter, snapshot, osenv):
+        # First difference is past both the line-count and line-width limits.
+        line_width = DIFF_LINE_WIDTH_LIMIT + 500
+        diff_at = DIFF_LINE_WIDTH_LIMIT + 200
+        first_diff_line = DIFF_LINE_COUNT_LIMIT + 20
+        received = [
+            f"{i:03d}" + ("b" * line_width) for i in range(DIFF_LINE_COUNT_LIMIT + 50)
+        ]
+        snapshot_lines = list(received)
+        received[first_diff_line] = (
+            f"{first_diff_line:03d}"
+            + ("b" * diff_at)
+            + "R"
+            + ("b" * (line_width - diff_at - 1))
+        )
+        snapshot_lines[first_diff_line] = (
+            f"{first_diff_line:03d}"
+            + ("b" * diff_at)
+            + "S"
+            + ("b" * (line_width - diff_at - 1))
+        )
+        with osenv(NO_COLOR="true"):
+            assert (
+                "\n".join(
+                    Reporter().diff_lines(
+                        "\n".join(received), "\n".join(snapshot_lines)
+                    )
+                )
+                == snapshot
+            )

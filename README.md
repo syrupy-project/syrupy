@@ -14,6 +14,30 @@ Day-to-day maintenance, issue triage, and development are led by me, Noah. Contr
 
 — Noah (@noahnu)
 
+## Table of Contents
+
+- [Overview](#overview)
+- [Motivation](#motivation)
+- [Installation](#installation)
+  - [Pytest and Python Compatibility](#pytest-and-python-compatibility)
+- [Usage](#usage)
+  - [Basic Usage](#basic-usage)
+  - [CLI Options](#cli-options)
+  - [Assertion Options](#assertion-options)
+  - [Advanced Usage](#advanced-usage)
+  - [Extending Syrupy](#extending-syrupy)
+  - [Inline Snapshots](#inline-snapshots)
+- [IDE Integrations](#ide-integrations)
+  - [PyCharm](#pycharm)
+- [Known Limitations](#known-limitations)
+- [Migrating from another tool](#migrating-from-another-tool)
+  - [From snapshottest](#from-snapshottest)
+- [Uninstalling](#uninstalling)
+- [Contributing](#contributing)
+- [Contributors](#contributors)
+- [Benchmarks](#benchmarks)
+- [License](#license)
+
 ## Motivation
 
 Syrupy upholds three principles:
@@ -74,6 +98,12 @@ tests, combine the marker with the update option:
 ```shell
 pytest --snapshot-update -m syrupy_snapshot
 ```
+
+#### Unused snapshots
+
+Syrupy reports snapshots that were discovered but not used. A full run fails when unused snapshots are found, and `--snapshot-update` deletes them.
+
+Snapshots stay in place when their test did not run. That includes skipped tests and tests deselected with `-k`, `-m`, `--deselect`, `--lf`, or a collection hook such as `pytest_collection_modifyitems`. A later full run still removes snapshots whose tests were deleted. A partial `--snapshot-update` updates the snapshots for tests that ran and leaves the rest alone.
 
 #### Usage in `unittest.TestCase` subclasses
 
@@ -195,7 +225,7 @@ These are the cli options exposed to `pytest` by the plugin.
 
 | Option                         | Description                                                                                                                    | Default                                                                                                      |
 | ------------------------------ |--------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
-| `--snapshot-update`            | Snapshots will be updated to match assertions and unused snapshots will be deleted.                                            | `False`                                                                                                      |
+| `--snapshot-update`            | Snapshots will be updated to match assertions. Unused snapshots are deleted when their tests ran or no longer exist. Snapshots of skipped or deselected tests are kept. | `False`                                                                                                      |
 | `--snapshot-update-new-only`   | Snapshots that do not yet exist will be written, but existing snapshots are not modified or deleted on mismatch. | `False`                                                                                                      |
 | `--snapshot-details`           | Includes details of unused, generated, and updated snapshots (test name and snapshot location) in the final report.                                    | `False`                                                                                                      |
 | `--snapshot-warn-unused`       | Prints a warning on unused snapshots rather than fail the test suite.                                                          | `False`                                                                                                      |
@@ -741,6 +771,8 @@ If you have decided not to use Syrupy for your project after giving us a try, we
 
 Feel free to open a PR or GitHub issue. Contributions welcome!
 
+Search open and closed issues first, then file an issue before opening a pull request. AI-generated contributions are allowed; see the [contributing guide](CONTRIBUTING.md#ai-contributions) for the official stance and guidelines. If you use a coding agent, see [AGENTS.md](AGENTS.md).
+
 To develop locally, clone this repository and run `. script/bootstrap` to install test dependencies. You can then use `inv --list` to see available commands. `inv` is the short form of `invoke`.
 
 See the [contributing guide](CONTRIBUTING.md), the [code of conduct](CODE_OF_CONDUCT.md), and the [security policy](SECURITY.md).
@@ -839,7 +871,7 @@ This section is automatically generated via tagging the all-contributors bot in 
 
 ## Benchmarks
 
-See [Benchmarks](https://syrupy-project.github.io/syrupy/dev/bench/).
+Pull requests report a same-runner comparison against the PR base. A weekly job compares `main` with the latest stable release to catch slow drift. See [CONTRIBUTING.md](CONTRIBUTING.md#debugging-performance-issues) for the suite and how to run it locally.
 
 ## License
 

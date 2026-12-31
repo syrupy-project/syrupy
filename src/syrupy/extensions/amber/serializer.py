@@ -30,6 +30,7 @@ from syrupy.extensions.amber.optional_plugins import (
 from syrupy.utils import (
     MAX_PATH_COMPONENT,
     exclusive_file_lock,
+    open_with_permission_retry,
     replace_atomic,
     snapshot_file_lock_enabled,
     snapshot_write_sidecar_paths,
@@ -269,7 +270,9 @@ class AmberDataSerializer:
         missing_version = True
 
         try:
-            with open(filepath, encoding=TEXT_ENCODING, newline=None) as f:
+            with open_with_permission_retry(
+                filepath, encoding=TEXT_ENCODING, newline=None
+            ) as f:
                 for line_no, line in enumerate(f):
                     if line.startswith(cls._marker_prefix):
                         marker_key, *marker_rest = line[marker_offset:].split(
