@@ -100,8 +100,14 @@ Fill in the relevant sections, clearly linking the issue the change is attemptin
 You can run `inv benchmark` to run the full benchmark suite. The suite guards different paths:
 
 - `test_standard` — serialization breadth and full `--snapshot-update` throughput
-- `test_1000x_reads` / `test_1000x_writes` — full-selection read/write throughput (1000 parametrized tests)
+- `test_1000x_reads` / `test_1000x_writes` — full-selection read/write throughput (1000 parametrized tests). Also guards the quadratic discovery/read regression from [#539](https://github.com/syrupy-project/syrupy/issues/539)
 - `test_partial_selection_teardown` (`benchmarks/test_partial_selection.py`) — session-finish unused detection with single-file snapshots under shard-like deselection (collected ⊃ selected)
+- `test_amber_partial_marker_teardown` — unused detection after `-m` deselects most parameters of one amber file
+- `test_amber_partial_split_teardown` / `test_amber_partial_split_xdist_teardown` — unused detection under pytest-split-like deselection, including xdist ([#1193](https://github.com/syrupy-project/syrupy/issues/1193))
+- `test_unused_many_similar_files` — unused matching across many similarly named test files ([#1207](https://github.com/syrupy-project/syrupy/issues/1207))
+- `test_amber_large_file_reads` — reading a large multi-snapshot amber file ([#837](https://github.com/syrupy-project/syrupy/issues/837), [#1156](https://github.com/syrupy-project/syrupy/issues/1156))
+- `test_single_file_large_writes` — writing many large single-file snapshots ([#841](https://github.com/syrupy-project/syrupy/issues/841))
+- `test_xdist_unused_merge` — unused detection and report merge under pytest-xdist ([#1188](https://github.com/syrupy-project/syrupy/issues/1188), [#1294](https://github.com/syrupy-project/syrupy/issues/1294))
 
 Alternatively, write a test file, e.g.:
 
