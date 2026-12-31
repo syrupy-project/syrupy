@@ -10,6 +10,7 @@ from gettext import (
     gettext,
     ngettext,
 )
+from itertools import chain
 from pathlib import Path
 from typing import (
     TYPE_CHECKING,
@@ -298,6 +299,14 @@ class SnapshotReport:
             by_id[nodeid]
             for nodeid in self.selected_items
             if self.selected_items[nodeid].value == "skipped" and nodeid in by_id
+        )
+
+    @property
+    def deselected_items(self) -> Iterator["pytest.Item"]:
+        return (
+            item
+            for nodeid, item in self._collected_items_by_nodeid.items()
+            if nodeid not in self.selected_items
         )
 
     @property
@@ -635,7 +644,8 @@ class SnapshotReport:
 
     @cached_property
     def _skipped_locations(self) -> dict[str, list["PyTestLocation"]]:
-        return self._index_by_basename(self.skipped_items)
+        # Deselected tests (`-k`, `-m`, `--deselect`) did not run either.
+        return self._index_by_basename(chain(self.skipped_items, self.deselected_items))
 
     @staticmethod
     def _candidates(
@@ -663,7 +673,7 @@ class SnapshotReport:
         self, snapshot_location: str, snapshot_name: str
     ) -> bool:
         """
-        Check that a snapshot name should be treated as skipped by the current session
+        Check that a snapshot name belongs to a test skipped or deselected this session
         This being true means that it will not be deleted even if the it is unused
         """
         for location in self._candidates(self._skipped_locations, snapshot_location):

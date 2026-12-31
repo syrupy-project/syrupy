@@ -245,6 +245,15 @@ def pytest_collection_modifyitems(
     config._syrupy.collect_items(items)
 
 
+def pytest_itemcollected(item: "pytest.Item") -> None:
+    """
+    Record every collected test, whatever removes it from the run afterwards.
+    https://docs.pytest.org/en/latest/reference.html#_pytest.hookspec.pytest_itemcollected
+    """
+    config: Any = item.config
+    config._syrupy.collect_items([item])
+
+
 def _last_failed_filtered_collection(config: Any) -> bool:
     """True when ``--lf`` dropped tests before syrupy could record them.
 
