@@ -17,7 +17,7 @@ from syrupy.exceptions import TaintedSnapshotError
 from syrupy.extensions.amber.serializer import AmberDataSerializer
 from syrupy.location import PyTestLocation
 from syrupy.types import PropertyFilter, PropertyMatcher, SerializableData
-from syrupy.utils import replace_atomic
+from syrupy.utils import open_with_permission_retry, replace_atomic
 
 from .base import AbstractSyrupyExtension
 
@@ -166,7 +166,7 @@ class SingleFileSnapshotExtension(AbstractSyrupyExtension):
         self, *, snapshot_location: str, snapshot_name: str, session_id: str
     ) -> SerializableData | None:
         try:
-            with open(
+            with open_with_permission_retry(
                 snapshot_location,
                 f"r{self._write_mode}",
                 encoding=self.get_write_encoding(),

@@ -16,6 +16,7 @@ from syrupy.utils import (
     exclusive_file_lock,
     import_module_member,
     is_snapshot_write_sidecar,
+    open_with_permission_retry,
     replace_atomic,
     set_snapshot_file_lock,
     should_use_snapshot_file_lock,
@@ -184,6 +185,52 @@ def test_cleanup_skips_impossible_amber_sidecars_for_max_length_names(
 )
 def test_is_snapshot_write_sidecar(name: str, expected: bool) -> None:
     assert is_snapshot_write_sidecar(name) is expected
+
+
+def test_open_with_permission_retry_retries_permission_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "snap.ambr"
+    path.write_text("ok", encoding="utf-8")
+    calls = {"n": 0}
+    real_open = open
+
+    def flaky(file, *args, **kwargs):
+        if Path(file) == path:
+            calls["n"] += 1
+            if calls["n"] < 3:
+                raise PermissionError("busy")
+        return real_open(file, *args, **kwargs)
+
+    monkeypatch.setattr("builtins.open", flaky)
+    monkeypatch.setattr("syrupy.utils.time.sleep", lambda _seconds: None)
+
+    with open_with_permission_retry(path, encoding="utf-8") as handle:
+        assert handle.read() == "ok"
+    assert calls["n"] == 3
+
+
+def test_open_with_permission_retry_raises_after_exhausted_retries(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "snap.ambr"
+    path.write_text("ok", encoding="utf-8")
+
+    real_open = open
+
+    def busy(file, *args, **kwargs):
+        if Path(file) == path:
+            raise PermissionError("busy")
+        return real_open(file, *args, **kwargs)
+
+    monkeypatch.setattr("builtins.open", busy)
+    monkeypatch.setattr("syrupy.utils.time.sleep", lambda _seconds: None)
+
+    with (
+        pytest.raises(PermissionError, match="busy"),
+        open_with_permission_retry(path, encoding="utf-8"),
+    ):
+        pass
 
 
 def test_replace_atomic_retries_permission_error(tmp_path: Path, monkeypatch) -> None:

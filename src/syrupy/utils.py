@@ -190,6 +190,39 @@ def cleanup_snapshot_write_sidecars(*filepaths: str | Path) -> None:
             orphan.unlink(missing_ok=True)
 
 
+# ~3s total — AV / indexer holds on Windows can outlast a shorter budget.
+_WINDOWS_IO_RETRY_DELAYS = (0.01, 0.02, 0.05, 0.1, 0.2, 0.4, 0.5, 0.5, 1.0)
+
+
+@contextmanager
+def open_with_permission_retry(
+    path: str | Path,
+    mode: str = "r",
+    *,
+    encoding: str | None = None,
+    newline: str | None = None,
+) -> Iterator[Any]:
+    """
+    Open ``path``, retrying Windows ``PermissionError`` sharing violations.
+
+    Snapshot discovery can race an atomic replace from another xdist worker.
+    On Windows that briefly denies readers with ``PermissionError``.
+    """
+    handle: Any = None
+    for delay in (*_WINDOWS_IO_RETRY_DELAYS, None):
+        try:
+            handle = open(  # noqa: SIM115
+                path, mode, encoding=encoding, newline=newline
+            )
+            break
+        except PermissionError:
+            if delay is None:
+                raise
+            time.sleep(delay)
+    with handle:
+        yield handle
+
+
 def replace_atomic(src: str | Path, dst: str | Path) -> None:
     """
     Replace ``dst`` with ``src`` (like ``os.replace``), with Windows retries.
@@ -199,9 +232,7 @@ def replace_atomic(src: str | Path, dst: str | Path) -> None:
     """
     src_path, dst_path = Path(src), Path(dst)
     last_error: OSError | None = None
-    # ~3s total — AV / indexer holds on Windows can outlast a shorter budget.
-    delays = (0.01, 0.02, 0.05, 0.1, 0.2, 0.4, 0.5, 0.5, 1.0)
-    for delay in delays:
+    for delay in _WINDOWS_IO_RETRY_DELAYS:
         try:
             os.replace(src_path, dst_path)
             return

@@ -7,13 +7,6 @@ on:
     paths:
       - README.md
       - assets/**
-  workflow_run:
-    workflows:
-      - Syrupy Benchmarks
-    types:
-      - completed
-    branches:
-      - main
 
 concurrency:
   group: pages
@@ -28,13 +21,8 @@ jobs:
   build:
     name: Build Pages Site
     runs-on: ubuntu-latest
-    if: >-
-      github.event_name == 'push' ||
-      github.event.workflow_run.conclusion == 'success'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Prepare site
         run: |
@@ -43,10 +31,6 @@ jobs:
           cat > pages/_config.yml << 'EOF'
           title: syrupy
           EOF
-          git fetch origin benchmarks
-          git checkout origin/benchmarks -- dev/bench
-          mkdir -p pages/dev
-          cp -r dev/bench pages/dev/bench
 
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
