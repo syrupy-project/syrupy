@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798745993042,
+  "lastUpdate": 1798747533151,
   "repoUrl": "https://github.com/syrupy-project/syrupy",
   "entries": {
     "Benchmark": [
@@ -25309,6 +25309,107 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.028748270567138343",
             "extra": "mean: 526.1370951999978 msec\nrounds: 5"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noahnu@gmail.com",
+            "name": "Noah Ulster",
+            "username": "noahnu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "93cb327f27751925276c7aa2e78786ddcf254440",
+          "message": "docs: document AI contribution policy and agent guidelines (#1391)",
+          "timestamp": "2026-12-31T15:04:44-05:00",
+          "tree_id": "4a45eabf6ac41b36e9288ca0ff10294c93a0d457",
+          "url": "https://github.com/syrupy-project/syrupy/commit/93cb327f27751925276c7aa2e78786ddcf254440"
+        },
+        "date": 1798747532281,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_reads",
+            "value": 1.92056259049179,
+            "unit": "iter/sec",
+            "range": "stddev: 0.11944927928384541",
+            "extra": "mean: 520.680765600008 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_1000x.py::test_1000x_writes",
+            "value": 1.494167297861981,
+            "unit": "iter/sec",
+            "range": "stddev: 0.3437239154200854",
+            "extra": "mean: 669.2690981999874 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_large_snapshots.py::test_amber_large_file_reads",
+            "value": 18.484015638793412,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0023669428447456796",
+            "extra": "mean: 54.100798199999645 msec\nrounds: 20"
+          },
+          {
+            "name": "benchmarks/test_large_snapshots.py::test_single_file_large_writes",
+            "value": 7.537925227760764,
+            "unit": "iter/sec",
+            "range": "stddev: 0.21572935182817435",
+            "extra": "mean: 132.6624992666666 msec\nrounds: 15"
+          },
+          {
+            "name": "benchmarks/test_partial_selection.py::test_partial_selection_teardown",
+            "value": 2.921351107943643,
+            "unit": "iter/sec",
+            "range": "stddev: 0.001672264488629368",
+            "extra": "mean: 342.3073649999935 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_standard.py::test_standard",
+            "value": 1.7785218721225389,
+            "unit": "iter/sec",
+            "range": "stddev: 0.1304151501029319",
+            "extra": "mean: 562.2646624000026 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_unused_detection.py::test_amber_partial_marker_teardown",
+            "value": 4.079718149570974,
+            "unit": "iter/sec",
+            "range": "stddev: 0.07053119275992531",
+            "extra": "mean: 245.11497200000463 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_unused_detection.py::test_amber_partial_split_teardown",
+            "value": 5.533414064685135,
+            "unit": "iter/sec",
+            "range": "stddev: 0.08306288343872133",
+            "extra": "mean: 180.72025485714352 msec\nrounds: 7"
+          },
+          {
+            "name": "benchmarks/test_unused_detection.py::test_amber_partial_split_xdist_teardown",
+            "value": 2.094898095192579,
+            "unit": "iter/sec",
+            "range": "stddev: 0.013216650169564576",
+            "extra": "mean: 477.3501882000005 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_unused_detection.py::test_unused_many_similar_files",
+            "value": 10.817293585620131,
+            "unit": "iter/sec",
+            "range": "stddev: 0.04311299961673861",
+            "extra": "mean: 92.44456500000524 msec\nrounds: 5"
+          },
+          {
+            "name": "benchmarks/test_xdist.py::test_xdist_unused_merge",
+            "value": 1.8681184001067928,
+            "unit": "iter/sec",
+            "range": "stddev: 0.02051763009087136",
+            "extra": "mean: 535.2979767999898 msec\nrounds: 5"
           }
         ]
       }
