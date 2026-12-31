@@ -1,12 +1,13 @@
-name: Syrupy Benchmarks
+name: Benchmark baseline
 
 on:
-  push:
-    branches:
-      - main
+  schedule:
+    - cron: "0 14 * * 1"
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+  issues: write
 
 env:
   VENV: .venv
@@ -15,18 +16,105 @@ jobs:
   benchmark:
     name: Benchmark
     runs-on: ubuntu-latest
-    if: (!contains(github.event.head_commit.message, '[skip ci]'))
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
       - name: Setup Environment
         uses: ./.github/actions/setup-env
-      - name: Benchmark
-        run: uv run invoke benchmark
-      - name: Publish Benchmark Results
-        uses: benchmark-action/github-action-benchmark@4322e5726e6334590d251fc4f92bec0efafc45dc # v1.22.2
+      - name: Prepare last release checkout
+        id: baseline
+        run: |
+          git fetch --tags --force origin
+          tag=$(git tag --merged HEAD --list 'v*' --sort=-creatordate | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n1)
+          if [[ -z "$tag" ]]; then
+            echo "No stable release tag found on HEAD" >&2
+            exit 1
+          fi
+          baseline=$(git rev-parse "${tag}^{commit}")
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "sha=$baseline" >> "$GITHUB_OUTPUT"
+          git worktree add "$RUNNER_TEMP/syrupy-baseline" "$baseline"
+      - name: Benchmark baseline and main
+        run: |
+          uv run python -m benchmarks.ab installs \
+            --baseline-src "$RUNNER_TEMP/syrupy-baseline" \
+            --candidate-dir "$GITHUB_WORKSPACE" \
+            --output-dir "$RUNNER_TEMP/benchmark-ab"
+      - name: Compare results
+        id: compare
+        run: |
+          extra=()
+          fail_on_alert=(--fail-on-alert)
+          if git diff --name-only "${{ steps.baseline.outputs.sha }}" HEAD -- 'benchmarks/*.py' \
+            | grep -Ev '^benchmarks/(ab|compare)\.py$' | grep -q .
+          then
+            extra+=(--workload-changed)
+            fail_on_alert=()
+          fi
+          set +e
+          uv run python -m benchmarks.compare \
+            --baseline "$RUNNER_TEMP/benchmark-ab/baseline.json" \
+            --candidate "$RUNNER_TEMP/benchmark-ab/candidate.json" \
+            --baseline-repeat "$RUNNER_TEMP/benchmark-ab/baseline-repeat.json" \
+            --baseline-label "Release ${{ steps.baseline.outputs.tag }}" \
+            --candidate-label "main ${{ github.sha }}" \
+            --title "Benchmark baseline" \
+            --output "$RUNNER_TEMP/benchmark-ab/comment.md" \
+            "${fail_on_alert[@]}" \
+            "${extra[@]}"
+          status=$?
+          set -e
+          cat "$RUNNER_TEMP/benchmark-ab/comment.md" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$status" -eq 1 ]]; then
+            echo "alert=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$status" -ne 0 ]]; then
+            exit "$status"
+          else
+            echo "alert=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Update drift issue
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          COMMENT_PATH: ${{ runner.temp }}/benchmark-ab/comment.md
+          ALERT: ${{ steps.compare.outputs.alert }}
         with:
-          tool: 'pytest'
-          output-file-path: benchmarks.json
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          gh-pages-branch: benchmarks
-          auto-push: true
+          script: |
+            const fs = require('fs');
+            const title = 'Benchmark drift vs last release';
+            const marker = '<!-- syrupy-benchmark-baseline -->';
+            const body = `${marker}\n${fs.readFileSync(process.env.COMMENT_PATH, 'utf8')}`;
+            const { owner, repo } = context.repo;
+            const issues = await github.paginate(github.rest.issues.listForRepo, {
+              owner,
+              repo,
+              state: 'open',
+            });
+            const existing = issues.find((issue) => issue.title === title && !issue.pull_request);
+            if (process.env.ALERT === 'true') {
+              if (existing) {
+                await github.rest.issues.update({
+                  owner,
+                  repo,
+                  issue_number: existing.number,
+                  body,
+                });
+              } else {
+                await github.rest.issues.create({
+                  owner,
+                  repo,
+                  title,
+                  body,
+                });
+              }
+              return;
+            }
+            if (existing) {
+              await github.rest.issues.update({
+                owner,
+                repo,
+                issue_number: existing.number,
+                body: `${marker}\nThe latest baseline comparison is back under the alert threshold.\n\n${body}`,
+              });
+            }

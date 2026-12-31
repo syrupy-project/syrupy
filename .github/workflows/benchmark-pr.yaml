@@ -68,6 +68,12 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           allow-unsafe-pr-checkout: true
+          fetch-depth: 0
+      - name: Checkout base tooling
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .benchmark-tooling
       - name: Detect Python Version
         id: detect-python
         run: echo "version=$(head -n1 .python-version | tr -d '\n')" >> "$GITHUB_OUTPUT"
@@ -78,17 +84,70 @@ jobs:
           python-version: ${{ steps.detect-python.outputs.version }}
       - name: Install Python Project
         run: uv sync --locked --all-extras --dev
-      - name: Benchmark
-        run: uv run invoke benchmark
-      - name: Publish Benchmark Results
-        uses: benchmark-action/github-action-benchmark@4322e5726e6334590d251fc4f92bec0efafc45dc # v1.22.2
+      - name: Prepare base checkout
+        run: |
+          git fetch origin "${{ github.event.pull_request.base.sha }}"
+          git worktree add "$RUNNER_TEMP/syrupy-base" "${{ github.event.pull_request.base.sha }}"
+      - name: Benchmark base and candidate
+        run: |
+          tooling="$GITHUB_WORKSPACE"
+          if [[ -f .benchmark-tooling/benchmarks/ab.py ]]; then
+            tooling="$GITHUB_WORKSPACE/.benchmark-tooling"
+          fi
+          PYTHONPATH="$tooling" uv run python -m benchmarks.ab checkouts \
+            --baseline-dir "$RUNNER_TEMP/syrupy-base" \
+            --candidate-dir "$GITHUB_WORKSPACE" \
+            --output-dir "$RUNNER_TEMP/benchmark-ab"
+      - name: Compare results
+        run: |
+          tooling="$GITHUB_WORKSPACE"
+          if [[ -f .benchmark-tooling/benchmarks/compare.py ]]; then
+            tooling="$GITHUB_WORKSPACE/.benchmark-tooling"
+          fi
+          extra=()
+          if git diff --name-only "${{ github.event.pull_request.base.sha }}" HEAD -- 'benchmarks/*.py' \
+            | grep -Ev '^benchmarks/(ab|compare)\.py$' | grep -q .
+          then
+            extra+=(--workload-changed)
+          fi
+          PYTHONPATH="$tooling" uv run python -m benchmarks.compare \
+            --baseline "$RUNNER_TEMP/benchmark-ab/baseline.json" \
+            --candidate "$RUNNER_TEMP/benchmark-ab/candidate.json" \
+            --baseline-repeat "$RUNNER_TEMP/benchmark-ab/baseline-repeat.json" \
+            --baseline-label "Base" \
+            --candidate-label "PR" \
+            --title "Benchmark" \
+            --output "$RUNNER_TEMP/benchmark-ab/comment.md" \
+            "${extra[@]}"
+      - name: Comment on PR
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          COMMENT_PATH: ${{ runner.temp }}/benchmark-ab/comment.md
         with:
-          tool: 'pytest'
-          output-file-path: benchmarks.json
-          github-token: ${{ github.token }}
-          gh-pages-branch: benchmarks
-          auto-push: false
-          alert-threshold: '200%'
-          comment-on-alert: true
-          fail-on-alert: false
-          comment-always: true
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- syrupy-benchmark-ab -->';
+            const body = `${marker}\n${fs.readFileSync(process.env.COMMENT_PATH, 'utf8')}`;
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number,
+            });
+            const existing = comments.find((comment) => comment.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number,
+                body,
+              });
+            }

@@ -871,7 +871,7 @@ This section is automatically generated via tagging the all-contributors bot in 
 
 ## Benchmarks
 
-See [Benchmarks](https://syrupy-project.github.io/syrupy/dev/bench/).
+Pull requests report a same-runner comparison against the PR base. A weekly job compares `main` with the latest stable release to catch slow drift. See [CONTRIBUTING.md](CONTRIBUTING.md#debugging-performance-issues) for the suite and how to run it locally.
 
 ## License
 

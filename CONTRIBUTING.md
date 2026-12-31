@@ -135,7 +135,7 @@ If you believe the change is breaking, explain why in the pull request descripti
 
 #### Debugging Performance Issues
 
-You can run `inv benchmark` to run the full benchmark suite. The suite guards different paths:
+You can run `inv benchmark` to run the full benchmark suite. CI compares those results on one runner: pull requests report a same-machine delta against the PR base, and a weekly job compares current `main` with the latest stable release tag. The suite guards different paths:
 
 - `test_standard` — serialization breadth and full `--snapshot-update` throughput
 - `test_1000x_reads` / `test_1000x_writes` — full-selection read/write throughput (1000 parametrized tests). Also guards the quadratic discovery/read regression from [#539](https://github.com/syrupy-project/syrupy/issues/539)
@@ -170,7 +170,9 @@ SIZE=1000 python -m cProfile -s cumtime -m pytest test_performance.py --snapshot
 
 See the cProfile docs for metric sorting options.
 
-For pull requests from forks, CI skips the benchmark job for security reasons. After review, maintainers can add the `ci/benchmark` label to run benchmarks and post results as a PR comment, or re-run them via the [Benchmark PR](https://github.com/syrupy-project/syrupy/actions/workflows/benchmark-pr.yaml) workflow dispatch.
+Pull request comments show median times from the base checkout and the PR checkout on the same GitHub runner. A ratio above 1 means the PR is slower. The weekly baseline job looks for slow drift against the latest stable release and opens or updates a tracking issue when a benchmark is at least 1.25x slower. The comparison window is the unreleased commits since that tag, so it is short right after a release and longer when releases are far apart. If the benchmark suite itself changed since the release, the job reports the comparison without opening a drift alert.
+
+For pull requests from forks, CI skips the benchmark job for security reasons. After review, maintainers can add the `ci/benchmark` label to run the same-runner comparison and post results as a PR comment, or re-run them via the [Benchmark PR](https://github.com/syrupy-project/syrupy/actions/workflows/benchmark-pr.yaml) workflow dispatch.
 
 ## Styleguides
 
