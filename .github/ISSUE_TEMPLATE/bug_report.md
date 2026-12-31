@@ -4,6 +4,8 @@ about: Create a report to help us improve
 
 ---
 
+<!-- Search open and closed issues before filing. If this is already reported, comment on the existing issue instead. -->
+
 **Describe the bug**
 
 <!-- A clear and concise description of what the bug is. -->
