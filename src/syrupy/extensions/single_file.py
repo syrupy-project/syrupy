@@ -57,7 +57,12 @@ class SingleFileSnapshotExtension(AbstractSyrupyExtension):
                         "Can't serialize '{}' to '{}'. You must convert the data first."
                     ).format(type(data).__name__, supported_dataclass.__name__)
                 ) from None
-        return supported_dataclass(data)
+        serialized = supported_dataclass(data)
+        if isinstance(serialized, str):
+            # Text snapshots are read back with universal newlines, so any other
+            # line ending would never match the snapshot it was written to.
+            return serialized.replace("\r\n", "\n").replace("\r", "\n")
+        return serialized
 
     @classmethod
     def get_snapshot_name(
