@@ -465,3 +465,20 @@ def test_iterator_serialization():
 def test_pathlib_paths(snapshot_json, actual):
     """Path/PurePath serialize as posix strings for cross-platform snapshots (#829)."""
     assert actual == snapshot_json
+
+
+def test_serialize_non_string_dict_keys_are_stringified() -> None:
+    extension = JSONSnapshotExtension()
+    assert extension.serialize({1: "value"}) == '{\n  "1": "value"\n}\n'
+    assert extension.serialize({"a": {2: "nested"}}) == (
+        '{\n  "a": {\n    "2": "nested"\n  }\n}\n'
+    )
+    assert json.loads(
+        extension.serialize({True: "t", None: "n", 1.5: "f"})
+    ) == {"true": "t", "null": "n", "1.5": "f"}
+
+
+def test_serialize_duplicate_keys_after_stringifying_raise() -> None:
+    extension = JSONSnapshotExtension()
+    with pytest.raises(ValueError, match="Duplicate JSON object key '1'"):
+        extension.serialize({1: "A", "1": "B"})
