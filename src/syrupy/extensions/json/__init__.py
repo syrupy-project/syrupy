@@ -196,6 +196,22 @@ class JSONSnapshotExtension(SingleFileSnapshotExtension):
         )
 
     @staticmethod
+    def _json_key(key: Any) -> str | None:
+        """Return the JSON object key for a dict key, or None to skip it.
+
+        JSON object keys are strings, so scalar keys are stringified the
+        way ``json.dumps`` encodes them (``1`` -> ``"1"``,
+        ``True`` -> ``"true"``, ``None`` -> ``"null"``) instead of being
+        silently dropped. Key types JSON cannot represent (e.g. tuples
+        and frozensets) keep being skipped.
+        """
+        if isinstance(key, str):
+            return key
+        if key is None or isinstance(key, (bool, int, float)):
+            return json.dumps(key)
+        return None
+
+    @staticmethod
     def _is_filtered_out(
         key: Any,
         path: "PropertyPath",
@@ -243,9 +259,16 @@ class JSONSnapshotExtension(SingleFileSnapshotExtension):
                 value = data[key]
                 if cls._is_filtered_out(key, path, exclude, include):
                     continue
-                if not isinstance(key, (str,)):
+                json_key = cls._json_key(key)
+                if json_key is None:
                     continue
-                filtered_dct[key] = cls._filter(
+                if json_key in filtered_dct:
+                    raise ValueError(
+                        f"Duplicate JSON object key {json_key!r} after "
+                        f"stringifying dict keys; key {key!r} collides "
+                        "with an earlier key"
+                    )
+                filtered_dct[json_key] = cls._filter(
                     data=value,
                     depth=depth + 1,
                     path=(*path, (key, type(value))),
