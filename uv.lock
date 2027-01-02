@@ -383,11 +383,11 @@ wheels = [
 
 [[package]]
 name = "invoke"
-version = "3.0.3"
+version = "3.0.4"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/33/f6/227c48c5fe47fa178ccf1fda8f047d16c97ba926567b661e9ce2045c600c/invoke-3.0.3.tar.gz", hash = "sha256:437b6a622223824380bfb4e64f612711a6b648c795f565efc8625af66fb57f0c", size = 343419, upload-time = "2026-04-07T15:17:48.307Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5d/e0/571b6b1a37cc59d0823f08611066d3aeb7a75683aa72626c26ca1f861f34/invoke-3.0.4.tar.gz", hash = "sha256:069f7a26d84a1a269979158ed8af142bb57b2ac506e4c07ca9ee6b63bac40206", size = 309613, upload-time = "2026-12-30T00:29:15.927Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5a/de/bbc12563bbf979618d17625a4e753ff7a078523e28d870d3626daa97261a/invoke-3.0.3-py3-none-any.whl", hash = "sha256:f11327165e5cbb89b2ad1d88d3292b5113332c43b8553b494da435d6ec6f5053", size = 160958, upload-time = "2026-04-07T15:17:46.875Z" },
+    { url = "https://files.pythonhosted.org/packages/78/5a/7a30f72a1d9a85fc90c9881edb149463f0b19dcf7904e256e7feb2e532d5/invoke-3.0.4-py3-none-any.whl", hash = "sha256:cc0ccc3e4a49f14532a0ae27a37ce0fbfdf0589e6e4124c525b154e7fbd4b6ce", size = 161392, upload-time = "2026-12-30T00:29:14.77Z" },
 ]
 
 [[package]]
